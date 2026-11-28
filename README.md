@@ -41,29 +41,14 @@ Sự kết hợp giữa **Orca Platform** (Nền tảng điều phối đa agent
 
 ---
 
-## 🌟 Bộ Kỹ Năng Đề Xuất Cho AGY (Antigravity Skills Collection)
+## 🌟 Bộ Kỹ Năng Đề Xuất Cho AGY (Antigravity Skills)
 
-Để AGY phát huy tối đa khả năng lập trình an toàn và tuân thủ chuẩn mực dự án, hệ thống sử dụng kho kỹ năng mở rộng tại:  
-👉 **Repository:** [manhhuy140805/skills-antigravity](https://github.com/manhhuy140805/skills-antigravity)
+Hệ thống kết hợp đồng bộ 3 nhóm kỹ năng thực chiến chính:
+1. **Bộ Custom Skills Antigravity ([skills-antigravity ↗](https://github.com/manhhuy140805/skills-antigravity)):** `agent-workflow`, `project-task-rules`, `git-convention`, `frontend-backend-integration`, `worktree-setup`, `general-analysis-report`, `workspace-and-git-rules`.
+2. **Kỹ năng Nền tảng Orca Platform (Built-in):** `orca-cli`, `orca-computer-use`, `orchestration` (điều khiển CLI, thao tác GUI nền, điều phối worker).
+3. **Kỹ năng Bộ nhớ Đám mây ([antigravity-supermemory ↗](https://github.com/supermemoryai/antigravity-supermemory)):** `supermemory-login`, `supermemory-logout`, `supermemory-status`.
 
-### Cài đặt nhanh toàn bộ Skill (1-Click Install):
-```bash
-# Clone toàn bộ bộ skill vào thư mục cấu hình toàn cục của AGY
-git clone https://github.com/manhhuy140805/skills-antigravity.git ~/.gemini/config/skills
-```
-
-### Bảng Tổng hợp Kỹ năng Đang Sử Dụng:
-
-| Kỹ Năng (Skill) | Liên kết GitHub | Vai trò & Ứng Dụng Thực Chiến |
-| :--- | :--- | :--- |
-| **`agent-workflow`** | [agent-workflow ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/agent-workflow) | **Quy trình làm việc chuẩn mực 7 giai đoạn:** Điều phối toàn diện từ tiếp nhận task, grilling yêu cầu, phân nhánh Git, TDD implementation, quality gate đến PR review loop. |
-| **`frontend-backend-integration`** | [frontend-backend-integration ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/frontend-backend-integration) | **Tích hợp Frontend - Backend an toàn:** Tiêu thụ API contract chuẩn (Auth, Profiles, CRUD, Upload, Pagination), coi Backend là nguồn sự thật bất biến (Read-only). |
-| **`git-convention`** | [git-convention ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/git-convention) | **Quy chuẩn Git chuyên nghiệp:** Chuẩn hóa Conventional Commits, quy tắc đặt tên branch, cấu trúc PR description và quy trình squash-merge an toàn. |
-| **`project-task-rules`** | [project-task-rules ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/project-task-rules) | **Quy tắc can thiệp mã nguồn:** Giới hạn phạm vi thay đổi tối thiểu, kiểm thử trước/sau chỉnh sửa, chống sửa code lan man và xuất báo cáo hoàn tất chuẩn. |
-| **`worktree-setup`** | [worktree-setup ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/worktree-setup) | **Quản lý Git Worktree cô lập:** Khởi tạo workspace độc lập tại `.worktrees/` để thực hiện nhiều task cùng lúc mà không làm gián đoạn nhánh hiện tại. |
-| **`general-analysis-report`** | [general-analysis-report ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/general-analysis-report) | **Báo cáo kỹ thuật đa chiều:** Phân tích mã nguồn chuyên sâu, đánh giá rủi ro kiến trúc, tổng hợp đa góc nhìn với các mức độ kiểm chứng bằng chứng rõ ràng. |
-| **`workspace-and-git-rules`** | [workspace-and-git-rules ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/workspace-and-git-rules) | **Bảo mật mã nguồn & Secrets:** Bảo vệ an toàn các tệp nhạy cảm (`.env`, private keys), thiết lập ranh giới thao tác an toàn khi chạy các lệnh shell. |
-| **`pr-auto-orchestration`** | [Xem trong templates ↗](templates/orca/bot/skills/pr-auto-orchestration/SKILL.md) | **Điều phối PR Event-Driven (Orca Bot):** Kỹ năng cốt lõi của Bot Zip để gắn `watch-pr`, theo dõi CI failure và tự động squash-merge khi đủ điều kiện. |
+👉 **Xem hướng dẫn chi tiết, link GitHub từng skill và cách tạo symlink tại:** [docs/08-antigravity-skills-guide.md](docs/08-antigravity-skills-guide.md)
 
 ---
 
@@ -76,7 +61,8 @@ git clone https://github.com/manhhuy140805/skills-antigravity.git ~/.gemini/conf
 5. [Phân tích Chuyên sâu Antigravity (Settings, Statusline, Hooks, MCP)](docs/05-antigravity-deep-dive.md)
 6. [Phân tích Chuyên sâu Orca Platform & Bot Zip](docs/06-orca-bot-deep-dive.md)
 7. [Tối ưu Hóa Quota AI & Vòng đời Phiên Chat (Tiết kiệm 80% Token)](docs/07-quota-and-best-practices.md)
-8. [Mẫu Spec Ticket Chuẩn Điều Phối (Task Spec Template)](templates/spec-ticket/task-spec-template.md) *(kèm [Ví dụ thực tế](templates/spec-ticket/sample-task-spec.md))*
+8. [Hướng Dẫn & Bộ Kỹ Năng Đề Xuất (Skills Guide)](docs/08-antigravity-skills-guide.md)
+9. [Mẫu Spec Ticket Chuẩn Điều Phối (Task Spec Template)](templates/spec-ticket/task-spec-template.md) *(kèm [Ví dụ thực tế](templates/spec-ticket/sample-task-spec.md))*
 
 ---
 
@@ -167,7 +153,8 @@ setup-agy-and-bot-orca/
 │   ├── 04-setup-windows.md            # Hướng dẫn cấu hình Windows WSL2 & .wslconfig
 │   ├── 05-antigravity-deep-dive.md    # Phân tích settings.json, statusline, hooks, MCP
 │   ├── 06-orca-bot-deep-dive.md       # Phân tích Bot Zip, SOP điều phối, Strict Review Loop
-│   └── 07-quota-and-best-practices.md # 4 giải pháp tiết kiệm 80% Quota AI
+│   ├── 07-quota-and-best-practices.md # 4 giải pháp tiết kiệm 80% Quota AI
+│   └── 08-antigravity-skills-guide.md # Hướng dẫn & gợi ý các bộ skill thực chiến kèm link GitHub
 ├── templates/                         # File cấu hình mẫu từ hệ thống thực tế
 │   ├── gemini/                        # Cấu hình Antigravity (~/.gemini/)
 │   │   ├── GEMINI.md                  # Bộ quy tắc cốt lõi của Agent
