@@ -10,7 +10,7 @@ Kho lưu trữ tài liệu kỹ thuật, bộ cấu hình mẫu chuẩn hóa và
 
 ---
 
-## 💡 Hệ thống AGY & Orca Bot Có Thể Làm Được Gì? (Capabilities & Superpowers)
+## 💡 Hệ thống AGY & Orca Bot Có Thể Làm Được Gì? (Core Capabilities & Highlights)
 
 Sự kết hợp giữa **Orca Platform** (Nền tảng điều phối đa agent) và **Antigravity - AGY** (CLI Engine lập trình thực chiến) tạo ra một cỗ máy phát triển phần mềm tự động hóa gần như 100%:
 
@@ -43,10 +43,11 @@ Sự kết hợp giữa **Orca Platform** (Nền tảng điều phối đa agent
 
 ## 🌟 Bộ Kỹ Năng Đề Xuất Cho AGY (Antigravity Skills)
 
-Hệ thống kết hợp đồng bộ 3 nhóm kỹ năng thực chiến chính:
-1. **Bộ Custom Skills Antigravity ([skills-antigravity ↗](https://github.com/manhhuy140805/skills-antigravity)):** `agent-workflow`, `project-task-rules`, `git-convention`, `frontend-backend-integration`, `worktree-setup`, `general-analysis-report`, `workspace-and-git-rules`.
-2. **Kỹ năng Nền tảng Orca Platform (Built-in):** `orca-cli`, `orca-computer-use`, `orchestration` (điều khiển CLI, thao tác GUI nền, điều phối worker).
-3. **Kỹ năng Bộ nhớ Đám mây ([antigravity-supermemory ↗](https://github.com/supermemoryai/antigravity-supermemory)):** `supermemory-login`, `supermemory-logout`, `supermemory-status`.
+Hệ thống kết hợp đồng bộ 4 nhóm kỹ năng thực chiến chính:
+1. **Bộ Kỹ Năng Kỹ Thuật Matt Pocock ([mattpocock/skills ↗](https://github.com/mattpocock/skills)):** Chuẩn mực kỹ nghệ phần mềm thực thụ (`grill-me`, `to-spec`, `to-tickets`, `tdd`, `code-review`, `diagnosing-bugs`).
+2. **Bộ Custom Skills Antigravity ([skills-antigravity ↗](https://github.com/manhhuy140805/skills-antigravity)):** `project-task-rules`, `agent-workflow`, `git-convention`, `frontend-backend-integration`, `worktree-setup`, `general-analysis-report`, `workspace-and-git-rules`.
+3. **Kỹ năng Nền tảng Orca Platform (Built-in):** `orca-cli`, `orca-computer-use`, `orchestration` (điều khiển CLI, thao tác GUI nền, điều phối worker).
+4. **Kỹ năng Bộ nhớ Đám mây ([antigravity-supermemory ↗](https://github.com/supermemoryai/antigravity-supermemory)):** `supermemory-login`, `supermemory-logout`, `supermemory-status`.
 
 👉 **Xem hướng dẫn chi tiết, link GitHub từng skill và cách tạo symlink tại:** [docs/08-antigravity-skills-guide.md](docs/08-antigravity-skills-guide.md)
 
