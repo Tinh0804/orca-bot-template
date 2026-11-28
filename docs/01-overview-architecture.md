@@ -1,168 +1,88 @@
 # Kiến trúc Tổng thể Hệ thống AGY & Orca Bot
 
-Tài liệu này mô tả chi tiết kiến trúc kết hợp giữa **Antigravity (AGY)** và **Orca Bot (Zip)**, tạo nên một hệ sinh thái phát triển phần mềm tự động hóa cao cấp, hiệu quả và tối ưu hóa chi phí (Quota AI).
+Tài liệu này tập trung mô tả chi tiết kiến trúc và luồng tích hợp giữa **Antigravity (AGY)** và **Orca (Orca Bot Zip)**.
 
 ---
 
-## 1. Sơ đồ Kiến trúc Tổng thể (System Architecture)
+## 1. Sơ đồ Kiến trúc Cốt lõi (Core Architecture)
 
 ```mermaid
 flowchart TD
-    subgraph Host["Host Operating System (Ubuntu / macOS / Windows WSL2)"]
-        subgraph DevEnv["Development Environment & Tooling"]
-            Node["Node.js (v24 LTS via nvm)"]
-            Bun["Bun Runtime (v1.2+)"]
-            GitGH["Git & GitHub CLI (gh v2.60+)"]
-            BacklogCLI["Backlog CLI (v1.57.4)"]
-            Ctx7CLI["Context7 CLI (ctx7)"]
-            SQLite["SQLite3 (WAL Mode)"]
-        end
-
-        subgraph AGY["Antigravity Ecosystem (AGY)"]
+    subgraph Host["Host Machine (Linux / macOS / Windows WSL2)"]
+        subgraph AGYLayer["1. Antigravity Ecosystem (AGY Engine)"]
             AGYBin["AGY CLI Binary (~/.local/bin/agy)"]
-            AGYConf["Config & Settings (~/.gemini/antigravity-cli/settings.json)"]
-            Statusline["Statusline Script (statusline.sh)"]
-            Rules["Global Rules (GEMINI.md)"]
-            Hooks["Lifecycle Hooks (hooks.json)"]
-            MCP["MCP Config (mcp_config.json: Claude-Mem)"]
+            AGYSettings["Settings (~/.gemini/antigravity-cli/settings.json)"]
+            AGYStatusline["Powerline Statusline (statusline.sh)"]
+            AGYRules["Global Rules (~/.gemini/GEMINI.md)"]
+            AGYHooks["Lifecycle Hooks (~/.gemini/config/hooks.json)"]
+            AGYMCP["MCP Config (~/.gemini/config/mcp_config.json)"]
+            
+            AGYBin --> AGYSettings
+            AGYBin --> AGYStatusline
+            AGYBin --> AGYRules
+            AGYBin --> AGYHooks
+            AGYBin --> AGYMCP
         end
 
-        subgraph OrcaApp["Orca Workspace & Bot Platform"]
-            OrcaBin["Orca IDE & CLI Engine"]
-            OrcaShim["Orca CLI Shim (PATH: orca)"]
-            ZipBot["Orca Bot: Zip (Agent: Antigravity)"]
-            BotSOUL["Bot Identity (SOUL.md)"]
-            BotMem["Long-term Memory (MEMORY.md + journal/)"]
-            BotSOP["Orchestration SOP (orchestration-automation.md)"]
-            PRSkill["PR Auto-Orchestration Skill"]
+        subgraph OrcaLayer["2. Orca Platform & Bot Architecture"]
+            OrcaApp["Orca IDE & Engine"]
+            OrcaShim["Orca CLI Shim (~/.local/bin/orca)"]
+            
+            subgraph BotZip["Orca Bot: Zip (~/.orca/bots/zip-2/)"]
+                BotJSON["Identity (bot.json: agent=antigravity)"]
+                BotSOUL["Persona & Mission (SOUL.md)"]
+                BotMEM["Long-term Memory (MEMORY.md + journal/)"]
+                BotSOP["Orchestration SOP (orchestration-automation.md)"]
+                BotSkill["PR Auto-Orchestration (skills/pr-auto-orchestration/)"]
+            end
+            
+            OrcaApp --> OrcaShim
+            OrcaApp --> BotZip
         end
 
-        subgraph Terminals["Managed Terminals / Worktrees"]
-            Term1["Worker Terminal 1 (Feature Task)"]
-            Term2["Worker Terminal 2 (Refactor/Bugfix)"]
+        subgraph Terminals["3. Managed Worker Terminals (AGY Instances)"]
+            Term1["Worker Terminal 1 (AGY Session)"]
+            Term2["Worker Terminal 2 (AGY Session)"]
         end
-    end
-
-    subgraph CloudServices["External Cloud & Collaboration Services"]
-        GitHub["GitHub (Repo, Actions CI, PRs, Reviews)"]
-        Linear["Linear (Issue Tracking)"]
-        Slack["Slack (Team Communication)"]
-        GeminiAPI["Google Gemini AI API (3.8 Flash / Pro)"]
     end
 
     %% Interactions
-    OrcaBin --> OrcaShim
-    ZipBot --> BotSOUL
-    ZipBot --> BotMem
-    ZipBot --> BotSOP
-    ZipBot --> PRSkill
-    ZipBot -- "Orchestration & Dispatch" --> Term1
-    ZipBot -- "Orchestration & Dispatch" --> Term2
-    
+    OrcaShim <--> OrcaApp
+    BotZip -- "Dispatch task qua orca terminal send" --> Term1
+    BotZip -- "Dispatch task qua orca terminal send" --> Term2
     Term1 --> AGYBin
     Term2 --> AGYBin
-    AGYBin --> AGYConf
-    AGYBin --> Rules
-    AGYBin --> Hooks
-    AGYBin --> MCP
-    AGYBin --> Statusline
-    AGYBin --> DevEnv
-
-    OrcaApp <--> GitHub
-    OrcaApp <--> Linear
-    OrcaApp <--> Slack
-    AGYBin <--> GeminiAPI
-    ZipBot <--> GeminiAPI
+    BotZip -- "Giám sát event qua orca automations watch-pr" --> OrcaApp
 ```
 
 ---
 
-## 2. Các Thành phần Cốt lõi & Vai trò
+## 2. Hai Trụ Cột Chính của Hệ thống
 
-### 2.1. Antigravity (AGY CLI & Engine)
-- **Đường dẫn cài đặt:** `~/.local/bin/agy` (ELF trên Linux, Mach-O trên macOS, hoặc PE/WSL trên Windows).
-- **Cấu hình trung tâm:** Thư mục `~/.gemini/`
-  - `antigravity-cli/settings.json`: Thiết lập model mặc định (`Gemini 3.8 Flash`), agent mode (`accept-edits`), quyền auto-allow cho các lệnh phổ biến (git, npm, docker).
-  - `antigravity-cli/statusline.sh`: Script hiển thị trạng thái động tại chân màn hình terminal: Thư mục hiện tại (Workspace), Git Branch, thống kê thay đổi file `+A ~M -D`, và phần trăm sử dụng Context Window (`ctx XX%`).
-  - `GEMINI.md`: Bộ quy tắc vàng (User Global Rules) định hướng AI:
-    - Tra cứu tài liệu thư viện mới nhất qua `ctx7`.
-    - Chuẩn thiết kế API Endpoint RESTful thống nhất.
-    - Quy ước Git Commit (Conventional Commits) và quản lý worktree.
-  - `config/hooks.json`: Tự động hook vào các sự kiện `PreInvocation`, `PostInvocation`, `PreToolUse`, `PostToolUse`, `Stop` để đồng bộ ngữ cảnh bộ nhớ (`memory-guard.js`) và Orca status.
-  - `config/mcp_config.json`: Cấu hình máy chủ Model Context Protocol (MCP) như `claude-mem` cho persistent memory dài hạn.
+### 2.1. Antigravity (AGY) - Engine Thực thi Lập trình
+AGY là CLI và Agentic AI engine chạy trực tiếp trên các terminal worker:
+- **`agy` Binary:** Khởi chạy phiên lập trình AI có khả năng đọc/ghi file, thực thi lệnh shell trong môi trường kiểm soát.
+- **`settings.json`:** Cấu hình model (`Gemini 3.8 Flash`), chế độ `accept-edits` (tự động nhận diện thay đổi), danh sách lệnh shell được phép chạy tự động (`permissions.allow`).
+- **`statusline.sh`:** Script hiển thị thanh trạng thái thời gian thực: Thư mục làm việc, Git branch, số file thay đổi (`+A ~M -D`), và phần trăm sử dụng Context Window.
+- **`GEMINI.md`:** Quy chuẩn lập trình toàn cục được nạp vào mọi phiên làm việc của AGY.
+- **`hooks.json` & `mcp_config.json`:** Can thiệp vào vòng đời Agent (`PreInvocation`, `Stop`, `PreToolUse`) và tích hợp MCP server.
 
-### 2.2. Orca Platform & Orca Bot (Zip)
-- **Orca IDE & CLI:** Nền tảng điều phối đa agent hàng đầu, quản lý workspaces, terminals, background automations và connectors (GitHub App, Linear, Slack).
-- **Orca CLI Shim:** Script đại diện tại `~/.local/bin/orca` (hoặc `/usr/local/bin/orca`) chuyển tiếp mọi lệnh tới lõi AppImage hoặc bundle của Orca.
-- **Bot Zip (`~/.orca/bots/zip-2/`):**
-  - Trợ lý điều phối cấp cao chạy trên engine `antigravity`.
-  - **`bot.json`:** Định danh bot, model, avatar.
-  - **`SOUL.md`:** Tính cách, nguyên tắc phản hồi súc tích, trung thực, định dạng markdown chuẩn.
-  - **`MEMORY.md`:** Bộ nhớ lưu trữ vĩnh viễn các quyết định kiến trúc, quy tắc phân bổ tài nguyên và chính sách merge code.
-  - **`memory/journal/`:** Nhật ký công việc theo tháng (`YYYY-MM.md`) ghi nhận các PR đã merge, các mốc milestone hoàn thành.
-  - **`memory/orchestration-automation.md`:** Quy trình thao tác chuẩn (SOP) điều phối worker, bắt buộc dùng event-driven thay polling, thực thi kiểm tra review nghiêm ngặt (`Strict Review Loop`).
-  - **`skills/pr-auto-orchestration/SKILL.md`:** Kỹ năng xử lý toàn bộ vòng đời Pull Request, tự động tương tác với CI, thu thập bot review, và thực hiện auto squash-merge khi đủ điều kiện.
-
-### 2.3. Hệ thống Tooling Đi Kèm
-- **`ctx7` (Context7 CLI):** Công cụ tra cứu tài liệu mới nhất trực tiếp từ kho lưu trữ thư viện chính thống, ngăn chặn hallucination từ training data cũ.
-- **`backlog` (Backlog.md v1.57.4):** CLI quản lý task board phân tán trực tiếp trong mã nguồn Git (`Backlog.md`), thay thế các file task doc cồng kềnh, phân chia task theo format chuẩn `TASK-XXX`.
-- **`Supermemory` & `Claude-Mem`:** Lưu trữ ngữ cảnh qua các phiên làm việc, tự động gợi ý bài học và kinh nghiệm từ các dự án trước.
-- **`gh` (GitHub CLI):** Tương tác với GitHub API, kiểm tra checks CI, quản lý Pull Requests, đọc logs CI lỗi mà không cần rời terminal.
+### 2.2. Orca Platform & Orca Bot (Zip) - Nền tảng Điều phối & Tự động hóa
+Orca đóng vai trò là hệ điều hành đa agent, quản lý phiên làm việc và kết nối các dịch vụ:
+- **`orca` CLI Shim:** Cầu nối dòng lệnh để quản lý worktrees, terminals, automations và bot items.
+- **Bot Zip (`~/.orca/bots/zip-2/`):** Bot điều phối cấp cao chạy trên agent `antigravity`:
+  - `bot.json`: Khai báo bot và trỏ agent engine về `antigravity`.
+  - `SOUL.md`: Quy định phong cách làm việc ngắn gọn, chuẩn xác, tập trung vào kết quả.
+  - `MEMORY.md`: Ghi nhớ các quyết định kiến trúc, quy tắc tái sử dụng terminal, chính sách merge.
+  - `memory/orchestration-automation.md`: SOP chuẩn về điều phối, bắt buộc dùng event-driven watcher (`watch-pr`) thay vì polling lặp lại.
+  - `skills/pr-auto-orchestration/SKILL.md`: Kỹ năng kiểm tra chất lượng tự động (CI 100% green + Bot Review `[LGTM]` + 0 unresolved threads) và tự động squash-merge.
 
 ---
 
-## 3. Luồng Hoạt động Chuẩn (Workflow Lifecycle)
+## 3. Luồng Phối hợp Giữa Orca và AGY
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Dev as Lập trình viên (Chủ sở hữu)
-    participant Zip as Orca Bot (Zip / Coordinator)
-    participant Term as Worker Terminal (AGY)
-    participant GH as GitHub (Repo & Actions)
-    participant Reviewer as Auto-Reviewer Bot
-
-    Dev->>Zip: Giao task: "Triển khai M10-T04 (Backlog TASK-2)"
-    Zip->>Zip: Tạo Item theo dõi (orca bot item add)
-    Zip->>Term: Giao spec cho terminal đang mở sẵn (orca terminal send)
-    
-    activate Term
-    Note over Term: Worker AGY đọc Backlog.md,<br/>lập trình TDD, chạy unit test,<br/>kiểm tra lint & typecheck.
-    Term->>GH: Commit & Tạo Pull Request (gh pr create)
-    Term-->>Zip: Thông báo PR đã mở (PR #72)
-    deactivate Term
-
-    Zip->>GH: Gắn event watcher (orca automations watch-pr #72)
-    Zip->>Zip: Đặt Item sang trạng thái Waiting (orca bot item set --status waiting)
-
-    par CI Run & Auto Review
-        GH->>GH: Kích hoạt GitHub Actions CI (Lint, Test, Build)
-        GH->>Reviewer: Event github.pr_opened kích hoạt Reviewer
-        activate Reviewer
-        Reviewer->>GH: Đọc diff, kiểm tra quy chuẩn kiến trúc
-        Reviewer->>GH: Gửi review chính thức: [LGTM] hoặc [CHANGES_REQUESTED]
-        deactivate Reviewer
-    end
-
-    GH-->>Zip: Event watch-pr đánh thức Zip khi CI và Review hoàn tất
-    Zip->>GH: Kiểm tra điều kiện: CI 3/3 SUCCESS + [LGTM] + 0 unresolved threads
-    
-    alt Có lỗi hoặc Changes Requested
-        Zip->>Term: Đẩy lỗi/feedback vào terminal để worker sửa
-        Term->>GH: Push commit sửa đổi
-        Note over Zip,GH: Vòng lặp review lặp lại đến khi [LGTM]
-    else Đạt 100% điều kiện an toàn
-        Zip->>GH: Tự động Squash-Merge PR vào main (gh pr merge --squash)
-        Zip->>Zip: Đóng Item (orca bot item done), ghi journal
-        Zip-->>Dev: Báo cáo kết quả hoàn thành với link PR
-    end
-```
-
----
-
-## 4. Nguyên tắc Vàng trong Quản lý Tài nguyên & Quota
-
-1. **Tái sử dụng Terminal:** Tuyệt đối không sinh thêm worktree hoặc cửa sổ terminal thừa thãi. Tối đa 1-2 terminal làm việc luân phiên trên mỗi repository.
-2. **Event-Driven thay cho Polling:** Cấm hoàn toàn cron `* * * * *` hoặc timer lặp để đọc PR/terminal. Mọi hành động đều thức dậy dựa trên Webhook/Event (`github.pr_opened`, `github.ci_failed`, `watch-pr`).
-3. **Giám sát siêu nhẹ (Zero-Overhead Inspection):** Không bao giờ dùng `orca terminal read --screen` (ngốn 3.000–5.000 tokens). Dùng `gh pr view --json` hoặc `orca terminal read --limit 5` (~50 tokens).
-4. **Vòng đời Phiên Chat Ngắn Gọn:** Định kỳ chạy `/compact` hoặc khởi động phiên mới bằng `orca bot new-chat` sau mỗi milestone để giữ token cache luôn sạch sẽ và tiết kiệm tới 80% chi phí Quota.
+1. **Giao nhiệm vụ:** Orca Bot (Zip) nhận yêu cầu, tạo Item theo dõi (`orca bot item add`), sau đó gửi spec vào terminal worker đang chạy AGY (`orca terminal send`).
+2. **Thực thi:** AGY trong terminal tiếp nhận spec, đối chiếu với quy tắc `GEMINI.md`, thực hiện lập trình và kiểm thử.
+3. **Mở Pull Request:** AGY tạo commit và mở PR qua `gh pr create`.
+4. **Theo dõi Sự kiện (Event-Driven):** Zip gắn `orca automations watch-pr <pr-number>` và đặt trạng thái Item sang `waiting`.
+5. **Đánh giá & Merge:** Khi có sự kiện review và CI pass, Zip kiểm tra điều kiện an toàn và tiến hành auto squash-merge.

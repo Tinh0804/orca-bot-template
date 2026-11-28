@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Script Kiểm tra Sức khỏe Hệ thống AGY & Orca Bot (Health Check)
-# Repository: setup-agy-and-bot-orca
+# Tập trung 100% vào Antigravity (AGY) và Orca Platform
 # ==============================================================================
 
 set -uo pipefail
@@ -26,11 +26,11 @@ check_cmd() {
   ((TOTAL_CHECKS++))
   if command -v "$cmd" >/dev/null 2>&1; then
     local version
-    version=$("$cmd" --version 2>&1 | head -n 1 || echo "installed")
-    pass "$name: $version"
+    version=$("$cmd" --version 2>&1 | head -n 1 || echo "sẵn sàng")
+    pass "$name ($cmd): $version"
     ((PASSED_CHECKS++))
   else
-    fail "$name (lệnh '$cmd' không có trong PATH)"
+    fail "$name (lệnh '$cmd' chưa có trong PATH)"
   fi
 }
 
@@ -55,45 +55,40 @@ echo -e "\n${BOLD}${BLUE}======================================================$
 echo -e "${BOLD}${BLUE}   BÁO CÁO KIỂM TRA HỆ THỐNG AGY & ORCA BOT           ${NC}"
 echo -e "${BOLD}${BLUE}======================================================${NC}\n"
 
-echo -e "${BOLD}1. Kiểm tra Công cụ Dòng lệnh (CLI Tools):${NC}"
-check_cmd "Node.js" "node"
-check_cmd "Bun Runtime" "bun"
-check_cmd "Git" "git"
-check_cmd "GitHub CLI" "gh"
-check_cmd "JSON Processor" "jq"
-check_cmd "SQLite3" "sqlite3"
+echo -e "${BOLD}1. Kiểm tra Lõi Thực thi (Execution Engines):${NC}"
 check_cmd "Antigravity CLI" "agy"
-check_cmd "Orca Shim" "orca"
+check_cmd "Orca CLI Shim" "orca"
+check_cmd "JSON Processor (Statusline)" "jq"
 
 echo -e "\n${BOLD}2. Kiểm tra Cấu hình Antigravity (~/.gemini/):${NC}"
 check_file "Cài đặt Settings" "$HOME/.gemini/antigravity-cli/settings.json"
 check_file "Powerline Statusline" "$HOME/.gemini/antigravity-cli/statusline.sh" "true"
 check_file "Quy tắc GEMINI.md" "$HOME/.gemini/GEMINI.md"
-check_file "Hooks Lifecycle" "$HOME/.gemini/config/hooks.json"
+check_file "Hooks Vòng đời" "$HOME/.gemini/config/hooks.json"
 check_file "Cấu hình MCP" "$HOME/.gemini/config/mcp_config.json"
 
 echo -e "\n${BOLD}3. Kiểm tra Cấu hình Orca Bot Zip (~/.orca/bots/zip-2/):${NC}"
-check_file "Identity Bot" "$HOME/.orca/bots/zip-2/bot.json"
-check_file "Soul Document" "$HOME/.orca/bots/zip-2/SOUL.md"
-check_file "Memory Core" "$HOME/.orca/bots/zip-2/MEMORY.md"
-check_file "Orchestration SOP" "$HOME/.orca/bots/zip-2/memory/orchestration-automation.md"
-check_file "PR Auto-Orchestration Skill" "$HOME/.orca/bots/zip-2/skills/pr-auto-orchestration/SKILL.md"
+check_file "Identity Bot (bot.json)" "$HOME/.orca/bots/zip-2/bot.json"
+check_file "Soul Document (SOUL.md)" "$HOME/.orca/bots/zip-2/SOUL.md"
+check_file "Bộ nhớ Bất biến (MEMORY.md)" "$HOME/.orca/bots/zip-2/MEMORY.md"
+check_file "SOP Điều phối (orchestration-automation.md)" "$HOME/.orca/bots/zip-2/memory/orchestration-automation.md"
+check_file "Skill Xử lý PR (SKILL.md)" "$HOME/.orca/bots/zip-2/skills/pr-auto-orchestration/SKILL.md"
 
-echo -e "\n${BOLD}4. Kiểm tra Xác thực GitHub & Connectors:${NC}"
+echo -e "\n${BOLD}4. Kiểm tra Tương tác Giữa Orca và AGY:${NC}"
 ((TOTAL_CHECKS++))
-if gh auth status >/dev/null 2>&1; then
-  pass "GitHub CLI đã xác thực tài khoản thành công."
+if [ -f "$HOME/.orca/bots/zip-2/bot.json" ] && grep -q '"agent": "antigravity"' "$HOME/.orca/bots/zip-2/bot.json"; then
+  pass "Bot Zip được liên kết chính xác với Agent Engine 'antigravity'."
   ((PASSED_CHECKS++))
 else
-  warn "GitHub CLI chưa đăng nhập. Vui lòng chạy 'gh auth login'."
+  fail "Bot Zip chưa được cấu hình agent là 'antigravity'."
 fi
 
 echo -e "\n${BOLD}======================================================${NC}"
 if [ "$PASSED_CHECKS" -eq "$TOTAL_CHECKS" ]; then
-  echo -e "${GREEN}${BOLD}TỔNG KẾT: $PASSED_CHECKS/$TOTAL_CHECKS TIÊU CHÍ ĐẠT HOÀN HẢO!${NC}"
-  echo -e "Hệ thống của bạn đã sẵn sàng 100% để phát triển cùng AGY và Zip."
+  echo -e "${GREEN}${BOLD}TỔNG KẾT: $PASSED_CHECKS/$TOTAL_CHECKS TIÊU CHÍ ĐẠT HOÀN HẢO 100%!${NC}"
+  echo -e "Hệ thống AGY và Orca Bot của bạn đã sẵn sàng hoạt động tối ưu."
 else
   echo -e "${YELLOW}${BOLD}TỔNG KẾT: $PASSED_CHECKS/$TOTAL_CHECKS TIÊU CHÍ ĐÃ ĐẠT.${NC}"
-  echo -e "Vui lòng xem lại các mục [FAIL] hoặc [WARN] ở trên để hoàn thiện thiết lập."
+  echo -e "Vui lòng xem lại các mục [FAIL] ở trên để hoàn thiện thiết lập."
 fi
 echo -e "${BOLD}======================================================${NC}\n"

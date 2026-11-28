@@ -1,136 +1,67 @@
-# Hướng dẫn Cài đặt trên macOS (Apple Silicon & Intel)
+# Hướng dẫn Thiết lập AGY & Orca trên macOS
 
-Hướng dẫn này cung cấp quy trình thiết lập môi trường hoàn chỉnh cho **AGY** và **Orca Bot** trên hệ điều hành **macOS (Sonoma 14+ / Sequoia 15+)**, tối ưu hóa cho cả chip Apple Silicon (M1/M2/M3/M4) và chip Intel.
-
----
-
-## 1. Yêu cầu Hệ thống & Quyền hạn
-
-- **Hệ điều hành:** macOS Sonoma (14.0+) hoặc mới hơn.
-- **Kiến trúc:** Apple Silicon (arm64) hoặc Intel (x86_64).
-- **Quyền hạn hệ thống:**
-  - Cấp quyền **Full Disk Access** và **Accessibility** cho Terminal (iTerm2 / Ghostty / Terminal.app) và Orca trong `System Settings -> Privacy & Security`.
+Tài liệu này tập trung hướng dẫn cài đặt và cấu hình **Antigravity (AGY)** và **Orca (kèm Bot Zip)** trên macOS (Apple Silicon và Intel).
 
 ---
 
-## 2. Bước 1: Cài đặt Homebrew và Công cụ Dòng lệnh Xcode
-
-Mở Terminal và cài đặt Xcode Command Line Tools:
-```bash
-xcode-select --install
-```
-
-Cài đặt Homebrew (nếu chưa có):
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# Kích hoạt brew vào shell zsh
-if [[ $(uname -m) == 'arm64' ]]; then
-  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-else
-  echo 'eval "$(/usr/local/bin/brew shellenv)"' >> ~/.zprofile
-  eval "$(/usr/local/bin/brew shellenv)"
-fi
-```
-
-Cài đặt các gói tiện ích thiết yếu:
-```bash
-brew install git gh jq wget curl sqlite ffmpeg
-```
-
-### Cài đặt Nerd Fonts trên macOS
-```bash
-brew install --cask font-fira-code-nerd-font
-```
-*Lưu ý:* Mở cài đặt Terminal/iTerm2 -> Profiles -> Text -> Đổi Font thành `FiraCode Nerd Font`.
+## 1. Yêu cầu Tiên quyết Tối thiểu
+- macOS Sonoma (14.0+) hoặc mới hơn.
+- Công cụ cơ bản: `jq` (hỗ trợ statusline), FiraCode Nerd Font (`brew install --cask font-fira-code-nerd-font`).
+- Terminal: iTerm2, Ghostty hoặc Terminal.app đã đặt font chữ là **FiraCode Nerd Font**.
 
 ---
 
-## 3. Bước 2: Cài đặt Node.js và Bun trên macOS
+## 2. Phần I: Cài đặt và Cấu hình Antigravity (AGY) trên macOS
 
-### Node.js qua NVM
-```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+### 2.1. Cài đặt Binary `agy`
+1. Đặt binary macOS của `agy` vào `~/.local/bin/agy`:
+   ```bash
+   mkdir -p ~/.local/bin
+   cp /path/to/agy-macos ~/.local/bin/agy
+   chmod +x ~/.local/bin/agy
+   ```
+2. Thêm `~/.local/bin` vào `PATH` trong file `~/.zshrc`:
+   ```bash
+   if ! grep -q '\$HOME/\.local/bin' ~/.zshrc 2>/dev/null; then
+     echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+   fi
+   source ~/.zshrc
+   ```
+3. Kiểm tra:
+   ```bash
+   agy --version
+   ```
 
-# Thêm nvm vào ~/.zshrc
-cat << 'EOF' >> ~/.zshrc
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-EOF
+### 2.2. Cấu hình Thư mục `~/.gemini/`
+Sao chép cấu hình mẫu từ repository:
 
-source ~/.zshrc
-nvm install 24
-nvm use 24
-nvm alias default 24
-```
-
-### Bun Runtime
-```bash
-curl -fsSL https://bun.sh/install | bash
-echo 'export BUN_INSTALL="$HOME/.bun"' >> ~/.zshrc
-echo 'export PATH="$BUN_INSTALL/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-```
-
----
-
-## 4. Bước 3: Đăng nhập GitHub CLI (`gh`)
-
-```bash
-gh auth login
-```
-Làm theo hướng dẫn trên terminal để ủy quyền SSH/HTTPS.
-
----
-
-## 5. Bước 4: Thiết lập Antigravity (AGY CLI) trên macOS
-
-### 5.1. Cài đặt Binary `agy`
-```bash
-mkdir -p ~/.local/bin
-# Sao chép binary agy phiên bản macOS
-cp /path/to/agy-macos ~/.local/bin/agy
-chmod +x ~/.local/bin/agy
-
-# Thêm ~/.local/bin vào PATH trong ~/.zshrc
-if ! grep -q '\$HOME/\.local/bin' ~/.zshrc; then
-  echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-fi
-source ~/.zshrc
-```
-
-### 5.2. Cấu hình Thư mục `~/.gemini/`
 ```bash
 REPO_DIR="$HOME/3.Repo/setup-agy-and-bot-orca"
 
 mkdir -p ~/.gemini/antigravity-cli ~/.gemini/config ~/.gemini/config/scripts
 
-# Copy Settings, Statusline và Rules
+# 1. Settings và Statusline
 cp "$REPO_DIR/templates/gemini/settings.json" ~/.gemini/antigravity-cli/settings.json
 cp "$REPO_DIR/templates/gemini/statusline.sh" ~/.gemini/antigravity-cli/statusline.sh
 chmod +x ~/.gemini/antigravity-cli/statusline.sh
 
+# 2. Quy tắc GEMINI.md
 cp "$REPO_DIR/templates/gemini/GEMINI.md" ~/.gemini/GEMINI.md
+
+# 3. Hooks và MCP Config
 cp "$REPO_DIR/templates/gemini/hooks.json" ~/.gemini/config/hooks.json
 cp "$REPO_DIR/templates/gemini/mcp_config.json" ~/.gemini/config/mcp_config.json
 ```
 
 ---
 
-## 6. Bước 5: Cài đặt Orca macOS và CLI Shim
+## 3. Phần II: Cài đặt và Cấu hình Orca Platform & Bot Zip trên macOS
 
-### 6.1. Cài đặt Orca.app
-Kéo thả `Orca.app` vào thư mục `/Applications`.
+### 3.1. Thiết lập Orca CLI Shim trên macOS
+Ứng dụng Orca trên macOS được cài đặt trong `/Applications/Orca.app`. Binary thực thi dòng lệnh nằm trong bundle ứng dụng.
 
-### 6.2. Tạo Shim `orca` trên macOS
-Binary chạy dòng lệnh của Orca trên macOS thường nằm bên trong bundle ứng dụng:
-`/Applications/Orca.app/Contents/MacOS/orca` hoặc `orca-ide`.
-
-Tạo shim thực thi:
+Tạo CLI shim tại `~/.local/bin/orca`:
 ```bash
-mkdir -p ~/.local/bin
 cat << 'EOF' > ~/.local/bin/orca
 #!/usr/bin/env bash
 ORCA_APP="/Applications/Orca.app/Contents/MacOS/orca"
@@ -143,7 +74,7 @@ elif [ -x "$ORCA_IDE" ]; then
 elif command -v orca-ide >/dev/null 2>&1; then
   exec orca-ide "$@"
 else
-  echo "Error: Orca application not found in /Applications. Please install Orca.app." >&2
+  echo "Lỗi: Không tìm thấy Orca.app trong /Applications." >&2
   exit 1
 fi
 EOF
@@ -151,10 +82,12 @@ EOF
 chmod +x ~/.local/bin/orca
 ```
 
----
+Kiểm tra:
+```bash
+orca status || orca --version
+```
 
-## 7. Bước 6: Thiết lập Bot Zip trên macOS
-
+### 3.2. Cấu hình Bot Zip (`~/.orca/bots/zip-2/`)
 ```bash
 REPO_DIR="$HOME/3.Repo/setup-agy-and-bot-orca"
 BOT_DIR="$HOME/.orca/bots/zip-2"
@@ -167,18 +100,18 @@ cp "$REPO_DIR/templates/orca/bot/MEMORY.md" "$BOT_DIR/MEMORY.md"
 cp "$REPO_DIR/templates/orca/bot/memory/orchestration-automation.md" "$BOT_DIR/memory/orchestration-automation.md"
 cp "$REPO_DIR/templates/orca/bot/skills/pr-auto-orchestration/SKILL.md" "$BOT_DIR/skills/pr-auto-orchestration/SKILL.md"
 
-CURRENT_MONTH=$(date +"%Y-%m")
-touch "$BOT_DIR/memory/journal/$CURRENT_MONTH.md"
+touch "$BOT_DIR/memory/journal/$(date +'%Y-%m').md"
 ```
+
+### 3.3. Cấp quyền Hệ thống trên macOS (Bắt buộc)
+Do cơ chế bảo mật TCC của macOS, mở **System Settings -> Privacy & Security**:
+- **Full Disk Access:** Bật cho Terminal của bạn (iTerm, Ghostty, Terminal) và `/Applications/Orca.app`.
+- **Accessibility:** Bật cho Terminal và Orca (cần thiết để Orca quản lý cửa sổ và tương tác phím).
 
 ---
 
-## 8. Bước 7: Phân Quyền Bảo Mật macOS (Cực kỳ quan trọng)
-
-Do cơ chế SIP (System Integrity Protection) và TCC của macOS:
-1. Mở **System Settings** -> **Privacy & Security**.
-2. Chọn **Full Disk Access**:
-   - Thêm Terminal của bạn (iTerm, Ghostty, Terminal).
-   - Thêm `/Applications/Orca.app`.
-3. Chọn **Accessibility**:
-   - Bật quyền cho Terminal và Orca (cần thiết cho các thao tác điều khiển cửa sổ và gửi phím).
+## 4. Kiểm tra Hoạt động (Verification)
+Chạy script kiểm tra:
+```bash
+bash "$REPO_DIR/scripts/check-health.sh"
+```
