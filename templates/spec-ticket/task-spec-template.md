@@ -1,21 +1,23 @@
 # [TASK-ID]: [Tiêu đề Tác vụ Ngắn gọn & Rõ ràng]
 
-> **Template Spec Ticket chuẩn hóa cho AGY & Orca Bot**  
+> **Template Tracer-Bullet Ticket Chuẩn Matt Pocock (`mattpocock/skills`)**  
 > Dùng khi điều phối tác vụ từ Orca Coordinator (Zip) sang Worker Terminal (AGY) hoặc quản lý công việc trong `Backlog.md` / Linear / GitHub Issues.
 
 ---
 
-## 1. Thông tin Chung (Metadata)
+## 1. Thông tin Chung (Metadata & Blocking Edges)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | **Ticket ID** | `[Mxx-Tyy]` hoặc `[TASK-xxx]` |
 | **Loại tác vụ** | `[Feature / Bugfix / Refactor / Performance / Security]` |
 | **Mức độ ưu tiên** | `[P0 - Critical / P1 - High / P2 - Medium / P3 - Low]` |
+| **Bị chặn bởi (Blocked by)** | `[None hoặc TASK-ID mà ticket này phụ thuộc vào]` |
+| **Chặn các task (Blocks)** | `[None hoặc TASK-ID bị chặn nếu task này chưa xong]` |
 | **Mô-đun ảnh hưởng** | `[e.g., src/audio, apps/web/src/features/exam, v.v.]` |
 | **Branch mục tiêu** | `main` (hoặc `staging`) |
 | **Branch làm việc** | `feat/[tên-ngắn-gọn]` hoặc `fix/[tên-ngắn-gọn]` |
-| **Worker phân công** | `[Terminal ID hoặc Workspace Name, e.g. vidzflow-term-1]` |
+| **Worker phân công** | `[Terminal ID hoặc Workspace Name, e.g. term-1]` |
 
 ---
 
@@ -85,7 +87,11 @@ export interface ExampleRequestDto {
 
 ---
 
-## 6. Tiêu chí Nghiệm thu & Lệnh Kiểm tra (Definition of Done - DoD)
+## 6. Tiêu chí Nghiệm thu & Kiểm tra Hai Trục (`/code-review`)
+
+Worker tự thực hiện rà soát theo chuẩn `/code-review` của Matt Pocock trên 2 trục:
+1. **Trục Tiêu chuẩn (Standards):** Linting, Typecheck, Clean Code, bảo mật.
+2. **Trục Nghiệm thu (Spec):** 100% tiêu chí nghiệp vụ (Acceptance Criteria) được thỏa mãn.
 
 Tác vụ chỉ được coi là hoàn tất khi **toàn bộ** các lệnh sau chạy thành công:
 
@@ -105,18 +111,20 @@ npm run build
 
 ---
 
-## 7. Quy tắc Vòng đời PR của Worker (Self-Contained Worker Lifecycle)
+## 7. Quy tắc Vòng đời PR Chuẩn Matt Pocock (`/pr`)
 
 Worker Terminal sau khi code xong có trách nhiệm **làm chủ toàn bộ vòng đời của Pull Request**:
 
 1. **Git Commit:** Tuân thủ Conventional Commits:
    - Format: `feat(scope): mô tả ngắn gọn` hoặc `fix(scope): mô tả ngắn gọn`
    - Ví dụ: `feat(audio): implement zero-cost tts strategy router (M10-T04)`
-2. **Mở Pull Request:**
+2. **Mở Pull Request theo Chuẩn `/pr`:**
+   - Cung cấp bằng chứng Before / After (log kiểm thử hoặc ảnh chụp UI).
+   - Nêu rõ quyết định rủi ro: **Two-Way Door** (an toàn để merge ngay) hay **One-Way Door** (ảnh hưởng dữ liệu).
    ```bash
    gh pr create --title "feat(scope): [Tên task]" --body "..."
    ```
-3. **Theo dõi CI & Bot Review:**
+3. **Tự Theo dõi CI & Bot Review:**
    - Worker tự theo dõi trạng thái CI (`gh pr checks`).
    - Nếu CI fail hoặc Bot Review yêu cầu sửa đổi (`[CHANGES_REQUESTED]`): Worker tự sửa lỗi, commit và push lên PR.
 4. **Báo cáo Hoàn tất:**

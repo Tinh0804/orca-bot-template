@@ -52,51 +52,51 @@ Quy tắc quản lý bộ nhớ:
 
 ---
 
-## 3. Quy trình Điều phối Tiêu chuẩn (SOP: `orchestration-automation.md`)
+## 3. Quy trình Điều phối Chuẩn Matt Pocock (Engineering Main Flow)
 
-### 3.1. Phân chia vai trò rõ ràng:
-- **Coordinator (Zip):**
-  - Tiếp nhận yêu cầu từ chủ sở hữu.
-  - Phân tích spec và chia nhỏ thành các task cụ thể.
-  - Tạo Item theo dõi (`orca bot item add`).
-  - Giao việc cho Terminal Worker đang mở sẵn (`orca terminal send`).
-  - Gắn event watcher (`orca automations watch-pr`).
-  - Thực hiện merge code khi hoàn tất.
-- **Worker (Terminal Agent):**
-  - Tiếp nhận spec và trực tiếp code trong repository.
-  - Viết tests, chạy kiểm tra và tự fix lỗi trong môi trường local.
-  - Commit, push và mở PR qua `gh pr create`.
-  - Làm chủ toàn bộ vòng đời PR cho tới khi đạt trạng thái mergeable.
+Hệ thống áp dụng chuẩn mực kỹ nghệ **Matt Pocock (`mattpocock/skills`)** ("Plug-and-play, not vibe coding"), chia thành 6 giai đoạn rõ ràng:
 
-### 3.2. Quy tắc Vòng lặp Review Nghiêm ngặt (Strict Review Loop)
-Zip áp dụng cơ chế kiểm soát chất lượng nhiều lớp trước khi bất kỳ dòng code nào được hợp nhất vào nhánh `main`:
-
+### 3.1. Sơ đồ Luồng Kỹ nghệ (Idea → Ship):
 ```mermaid
 flowchart TD
-    Start["Worker Mở PR"] --> CheckReviews{"Có Bot Review chưa?"}
-    CheckReviews -- Chưa --> WaitReview["Chờ Bot Review nộp báo cáo"]
-    WaitReview --> CheckReviews
+    Idea["1. Tiếp nhận Ý tưởng"] --> Grill["2. Thẩm vấn Kỹ thuật<br/>(/grill-me / grill-with-docs)"]
+    Grill --> Spec["3. Lập Bản Đặc tả Kỹ thuật<br/>(/to-spec)"]
+    Spec --> Tickets["4. Chia Tracer-Bullet Tickets<br/>(/to-tickets + Khai báo Blocking Edges)"]
     
-    CheckReviews -- Đã có --> EvaluateReview{"Kết luận Bot Review?"}
-    EvaluateReview -- "[CHANGES_REQUESTED] hoặc [BLOCKING]" --> SendFix["Gửi Feedback sang Worker sửa"]
-    SendFix --> WorkerFix["Worker sửa code & push commit mới"]
-    WorkerFix --> WaitReview
-    
-    EvaluateReview -- "[LGTM]" --> CheckThreads{"Còn Unresolved Threads?"}
-    CheckThreads -- Còn --> ResolveThreads["Yêu cầu giải quyết toàn bộ threads"]
-    ResolveThreads --> WaitReview
-    
-    CheckThreads -- "0 Threads" --> CheckCI{"CI 100% Green (3/3 SUCCESS)?"}
-    CheckCI -- Failed --> FixCI["Gửi log CI lỗi sang Worker fix"]
-    FixCI --> WorkerFix
-    
-    CheckCI -- "Tất cả Xanh" --> MergeGate{"Có quyền Auto-Merge?"}
-    MergeGate -- "VidzFlow (Được cấp quyền)" --> SquashMerge["Auto Squash-Merge vào Main"]
-    MergeGate -- "Dự án khác" --> ReportReady["Báo cáo Ready-to-Merge cho Chủ sở hữu"]
-    
-    SquashMerge --> CloseItem["Đóng Item & Ghi Journal"]
-    CloseItem --> Finish["Hoàn tất Milestone"]
+    subgraph Execution["Vòng Lặp Thực Thi Độc Lập (Fresh Context)"]
+        Tickets --> Dispatch["Giao việc sang Worker Terminal<br/>(orca terminal send)"]
+        Dispatch --> TDD["Lập trình TDD (/tdd)<br/>Red ➔ Green ➔ Refactor"]
+        TDD --> Review["Kiểm thử Hai Trục (/code-review)<br/>Standards + Spec Acceptance"]
+        Review --> PR["Mở PR Chuẩn (/pr)<br/>Evidence + Two-Way Door Call"]
+    end
+
+    PR --> Watcher["5. Event-Driven Watcher (watch-pr)<br/>Bot Review Loop ([LGTM] + 0 Threads)"]
+    Watcher --> Gate{"Đạt 100% Điều Kiện?"}
+    Gate -- Chưa --> Fix["Đẩy feedback cho Worker sửa"]
+    Fix --> Watcher
+    Gate -- Thỏa mãn --> Merge["6. Auto Squash-Merge vào Main"]
+    Merge --> Retro["7. Đúc Rút Bài Học (/retro)<br/>Cập nhật MEMORY.md & Journal"]
 ```
+
+### 3.2. Chi tiết 6 Giai đoạn Vận hành:
+1. **Giai đoạn 1: Thẩm vấn Kỹ thuật (Grilling - `/grill-me` / `/grill-with-docs`):**
+   - Coordinator phỏng vấn Socratic để làm rõ edge cases, dữ liệu trạng thái, rủi ro trước khi viết code.
+   - Ghi nhận thuật ngữ vào `GLOSSARY.md` và các quyết định vào ADRs.
+2. **Giai đoạn 2: Lập Spec & Phân rã Tickets (`/to-spec` $\rightarrow$ `/to-tickets`):**
+   - Chuyển ý tưởng thành bản đặc tả kỹ thuật (`spec.md`).
+   - Chia nhỏ thành các **tracer-bullet tickets** độc lập, khai báo rõ ràng các **blocking edges** (mối liên hệ phụ thuộc giữa các ticket).
+3. **Giai đoạn 3: Thực thi TDD Độc lập (`/implement` & `/tdd`):**
+   - Áp dụng **Context Hygiene**: Mỗi ticket được xử lý trong một cửa sổ ngữ cảnh mới tinh tươm (Fresh Context Window) để giữ mô hình trong "Smart Zone" (~150k tokens).
+   - Chu trình TDD 3 pha: **Red** (test fail) $\rightarrow$ **Green** (code tối thiểu để pass) $\rightarrow$ **Refactor** (tối ưu hóa code).
+4. **Giai đoạn 4: Đánh giá Hai Trục (`/code-review`):**
+   - Trục Tiêu chuẩn (Standards): Lint, format, kiến trúc, kiểu dữ liệu.
+   - Trục Đặc tả (Spec): Đối chiếu 100% Acceptance Criteria của ticket.
+5. **Giai đoạn 5: Định dạng PR & Vòng lặp Review (`/pr` & `watch-pr`):**
+   - Định dạng PR chuẩn: bằng chứng trước/sau (before/after), nhận định rủi ro (Two-way door vs One-way door).
+   - Gắn `watch-pr` tự động; vòng lặp review và phản biện tiếp diễn cho đến khi Bot Review nộp `[LGTM]` và không còn unresolved thread nào.
+6. **Giai đoạn 6: Auto Squash-Merge & Retrospective (`/retro`):**
+   - Tự động squash-merge vào nhánh chính và đóng ticket.
+   - Chạy `/retro` để đúc rút bài học, chuyển hóa lỗi cơ học thành automated checks và lưu bài học vào `MEMORY.md`.
 
 ---
 

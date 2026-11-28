@@ -1,61 +1,100 @@
-# Orchestration & GitHub Event-Driven Automation SOP
+# Orchestration & Engineering Automation SOP (Matt Pocock Standard)
 
-Quy trình chuẩn áp dụng cho Zip khi điều phối các dự án (đặc biệt `vidzflow` và `score-up`):
+Quy trình thao tác chuẩn (SOP) áp dụng cho Orca Coordinator (Zip) và Worker Terminal (AGY), chuẩn hóa theo **Quy trình Kỹ nghệ Phần mềm của Matt Pocock (`mattpocock/skills`)**:
 
-## 1. Nguyên tắc điều phối cốt lõi
-- **Tái sử dụng tài nguyên đang mở:** Chỉ gửi việc cho các agent/terminal/workspace đang mở sẵn (`orca worktree ps` / `orca terminal list`), không tự ý tạo worktree mới hay mở cửa sổ agent thừa.
-- **Event-Driven thay cho Polling:**
-  - Khi worker chưa mở PR: có thể dùng tối đa 1 timer `--once --by` để kiểm tra terminal hoàn thành task.
-  - Ngay khi worker mở PR trên repo đã kết nối Orca GitHub App (như `<your-org>/<your-repo>`): **không dùng cron `* * * * *` hay timer lặp** để poll PR/CI. Dùng ngay:
-    ```bash
-    orca automations watch-pr <owner/repo#n> --bot Zip --prompt "..."
-    ```
-  - Lưu trạng thái vào Item (`orca bot item set <n> --status waiting --note "Chờ watch-pr ..."`).
+---
 
-## 2. Automations toàn cục đã kích hoạt
-1. **Auto-Review PR Mới (VidzFlow)** (`github.pr_opened` với `in=<your-org>/<your-repo> from=me`, `--runs-in new --results-to thread`):
-   - Tự thức dậy khi PR mới được mở (kể cả từ bạn hoặc worker).
-   - Review diff theo ràng buộc dự án (Modular Monolith, SQLite on-disk WAL, 2GB RAM, ADR-OM-01, RESTful API, tests và cập nhật trạng thái qua Backlog.md, không yêu cầu cập nhật docs/TASK_REPORTS.md).
-   - Trả lời trực tiếp bằng `orca bot reply` (`--note path:line:text`), phân loại `[BLOCKING]` / `[NIT]` / `[LGTM]`.
-   - Nếu có `[BLOCKING]`, báo ngay về chat điều phối `vidzflow` (`<project-chat-id>`).
-2. **VidzFlow CI Failure Watcher** (`github.ci_failed` với `in=<your-org>/<your-repo>`, `--runs-in chat:<project-chat-id>`):
-   - Tự thức dậy khi có check/workflow fail (kể cả trên `main` hay PR chưa gắn `watch-pr`), đọc log qua `gh run view --log-failed` và đẩy fix về terminal đang mở sẵn.
+## 1. Sơ Đồ Tổng Quan Luồng Kỹ Nghệ (The Main Flow: Idea → Ship)
 
-## 3. Quy tắc Vòng lặp Review & Merge Loop Bắt buộc (Strict Review Loop)
-- **CẤM MERGE SỚM:** Tuyệt đối không được merge chỉ vì thấy CI xanh khi bot review chưa nộp báo cáo đánh giá lên PR.
-- **Định dạng báo cáo Bot Review (Ngắn gọn, súc tích, đủ để worker agent xử lý):**
-  Tuyệt đối không viết văn mẫu dài dòng. Báo cáo review chuẩn chỉ cần 4-5 mục ngắn gọn:
-  1. **Verdict:** `[LGTM]` hoặc `[CHANGES_REQUESTED]` / `[BLOCKING]`
-  2. **What changed:** 2-4 bullet points kèm đường dẫn file (`path/to/file.ts: tóm tắt ngắn gọn`).
-  3. **Verification:** Tóm tắt nhanh kết quả tests (e.g. `12/12 tests pass, lint & tsc pass, CI green`).
-  4. **Action items (nếu có lỗi):** Chỉ rõ `file:line`, lỗi gì, cách sửa cụ thể để worker đọc là fix được ngay (nếu pass ghi `0 blocking issues`).
-  5. **Merge danger:** Two-way door, blast radius ngắn gọn.
-- **Tiêu chuẩn kiểm tra trước khi merge:**
-  1. Phải có ít nhất 1 review chính thức từ bot review trên PR (`gh pr view --json reviews`).
-  2. Nếu bot review có comment hoặc yêu cầu sửa:
-     - Coordinator gửi feedback review vào terminal của worker.
-     - Worker tiến hành sửa code (hoặc phản biện kỹ thuật bằng dẫn chứng codebase nếu bot hiểu sai/sai spec).
-     - Worker commit và push lên PR.
-     - Bot review chạy lại trên commit mới.
-     - Vòng lặp phản biện/sửa lỗi tiếp diễn cho đến khi bot review ra kết luận `[LGTM]` và không còn bất kỳ unresolved thread nào.
-  3. Cả 3 điều kiện sau phải đồng thời thỏa mãn:
-     - Bot review đã hoàn tất và kết luận chính thức `[LGTM]`.
-     - 0 unresolved review threads trên PR.
-     - 100% CI checks xanh (`SUCCESS`).
-  4. Sau khi đủ 3 điều kiện trên:
-     - Với `vidzflow`: tự động squash-merge vào main, đóng Item, ghi journal và dispatch task tiếp theo.
-     - Với repo khác: báo cáo sẵn sàng merge để chủ sở hữu quyết định.
+```mermaid
+flowchart TD
+    Idea["1. Tiếp nhận Ý tưởng"] --> Grill["2. Thẩm vấn Kỹ thuật<br/>(/grill-me / grill-with-docs)"]
+    Grill --> Spec["3. Lập Bản Đặc tả Kỹ thuật<br/>(/to-spec)"]
+    Spec --> Tickets["4. Chia Tracer-Bullet Tickets<br/>(/to-tickets + Khai báo Blocking Edges)"]
+    
+    subgraph Execution["Vòng Lặp Thực Thi Độc Lập (Fresh Context)"]
+        Tickets --> Dispatch["Giao việc sang Worker Terminal<br/>(orca terminal send)"]
+        Dispatch --> TDD["Lập trình TDD (/tdd)<br/>Red ➔ Green ➔ Refactor"]
+        TDD --> Review["Kiểm thử Hai Trục (/code-review)<br/>Standards + Spec Acceptance"]
+        Review --> PR["Mở PR Chuẩn (/pr)<br/>Evidence + Two-Way Door Call"]
+    end
 
-## 4. Tối ưu Quota AI & Vòng đời Phiên Chat (Giảm 80% Token tiêu thụ)
-1. **Self-contained Worker PR Lifecycle:**
-   - Khi giao task cho terminal worker, quy định rõ: Worker tự chịu trách nhiệm toàn bộ vòng đời PR (code $\rightarrow$ test $\rightarrow$ commit push $\rightarrow$ tự theo dõi CI & bot review $\rightarrow$ báo cáo kết quả hoàn tất).
-   - Coordinator không dùng timer polling lặp lại trong chat chính để đọc terminal của worker.
-2. **Cô lập Automation vào phiên độc lập (`--chat new` / Ephemeral runs):**
-   - Mọi automation theo dõi/kiểm tra nếu cần tạo đều chạy ở chế độ `--chat new` hoặc chạy nền riêng.
-   - Tránh tuyệt đối việc trỏ automation về chat điều phối chính (`runs in: this chat`), ngăn chặn việc lịch sử chat phình to vô hạn.
-3. **Tinh gọn lệnh kiểm tra (Zero-overhead inspection):**
-   - TUYỆT ĐỐI KHÔNG dùng `orca terminal read --screen` (ngốn 3.000–5.000 tokens kèm bảng ANSI escape).
-   - Thay thế 100% bằng: `gh pr view <n> --json state,mergeable,title,url` (~50 tokens), `gh pr checks <n>`, hoặc `orca terminal read --limit 5` khi thực sự cần đọc dòng cuối.
-4. **Cơ chế nén Context định kỳ (`/compact` & `new-chat`):**
-   - Khi phiên chat đạt trên 50 turns hoặc tích lũy > 100k tokens, Coordinator chủ động đề xuất chủ sở hữu dùng lệnh `/compact`.
-   - Sau khi kết thúc trọn vẹn một mốc Milestone lớn (mọi PR đã squash-merge, trạng thái đã ghi vào Backlog.md và journal), khuyến nghị khởi động phiên chat mới (`orca bot new-chat`) để reset chi phí turn từ 200k tokens về mức 3k tokens.
+    PR --> Watcher["5. Event-Driven Watcher (watch-pr)<br/>Bot Review Loop ([LGTM] + 0 Threads)"]
+    Watcher --> Gate{"Đạt 100% Điều Kiện?"}
+    Gate -- Chưa --> Fix["Đẩy feedback cho Worker sửa"]
+    Fix --> Watcher
+    Gate -- Thỏa mãn --> Merge["6. Auto Squash-Merge vào Main"]
+    Merge --> Retro["7. Đúc Rút Bài Học (/retro)<br/>Cập nhật MEMORY.md & Journal"]
+```
+
+---
+
+## 2. Chi Tiết 7 Giai Đoạn Kỹ Nghệ Chuẩn Matt Pocock
+
+### Giai đoạn 1: Thẩm Vấn Kỹ Thuật (Grilling Phase - `/grill-me` / `/grill-with-docs`)
+- **Mục tiêu:** Khử sạch mọi giả định sai lầm (assumptions) và lỗ hổng logic trước khi viết bất kỳ dòng code nào.
+- **Hành động của Coordinator:**
+  - Áp dụng phương pháp Socratic interview: đặt câu hỏi về edge cases, trạng thái dữ liệu (state), luồng ngoại lệ và trải nghiệm người dùng.
+  - Ghi nhận các thuật ngữ vào `GLOSSARY.md` và các quyết định kiến trúc then chốt vào ADRs.
+  - Nếu có câu hỏi cần trả lời bằng code chạy thử (UI layout, state phức tạp): rẽ nhánh sang **`/prototype`** qua **`/handoff`** để thử nghiệm trong thư mục cô lập rồi handoff kết luận quay lại.
+
+### Giai đoạn 2: Lập Spec & Phân Rã Ticket Đồ Thị (`/to-spec` $\rightarrow$ `/to-tickets`)
+- **`/to-spec`:** Chuyển đổi toàn bộ kết quả thẩm vấn thành bản đặc tả kỹ thuật toàn diện, bao gồm kiến trúc, API contracts và acceptance criteria.
+- **`/to-tickets`:** Bẻ nhỏ spec thành các **tracer-bullet tickets** độc lập:
+  - Mỗi ticket là một lát cắt hoàn chỉnh (end-to-end slice).
+  - Khai báo rõ ràng **Blocking Edges** (ticket nào phụ thuộc vào ticket nào).
+  - Quản lý phân tán qua `Backlog.md` (`TASK-XXX`) hoặc thư mục tickets.
+
+### Giai đoạn 3: Triển Khai TDD Độc Lập (`/implement` & `/tdd`)
+- **Nguyên tắc Vệ sinh Ngữ cảnh (Context Hygiene):**
+  - Giữ giai đoạn Grilling $\rightarrow$ Spec $\rightarrow$ Tickets trong cùng một phiên chat.
+  - Sau đó, mỗi ticket được thực thi trong một **Fresh Context Window** (`/clear` hoặc phiên terminal mới) để đảm bảo mô hình AI luôn nằm trong "Smart Zone" (~150k tokens, lý luận sắc bén nhất).
+- **Quy trình TDD (`/tdd`):**
+  1. **Red Phase:** Viết unit test mô tả hành vi kỳ vọng (test fail).
+  2. **Green Phase:** Viết lượng mã nguồn tối thiểu để test pass.
+  3. **Refactor Phase:** Tối ưu hóa code, chuẩn hóa đặt tên mà vẫn giữ 100% test xanh.
+
+### Giai đoạn 4: Đánh Giá Chất Lượng Hai Trục (`/code-review`)
+Worker tự kiểm tra diff trên 2 trục độc lập:
+1. **Trục Tiêu Chuẩn (Standards Axis):** Tuân thủ `git-convention`, `project-task-rules`, RESTful API naming, không vi phạm bảo mật.
+2. **Trục Đặc Tả (Spec Axis):** Đối chiếu từng tiêu chí nghiệm thu (Acceptance Criteria) trong ticket gốc.
+- **Verification Gate:** 100% lệnh kiểm tra phải pass trước khi mở PR:
+  ```bash
+  npm run typecheck && npm run lint && npm run test && npm run build
+  ```
+
+### Giai đoạn 5: Định Dạng PR & Vòng Lặp Review (`/pr` & `watch-pr`)
+- **Định dạng Body PR chuẩn Matt Pocock (`/pr`):**
+  - Bằng chứng trực quan nhỏ nhất chứng minh thay đổi hoạt động (log test, ảnh chụp UI).
+  - Bằng chứng Trước / Sau (Before / After).
+  - Nhận định rủi ro: **Two-Way Door** (dễ revert) hay **One-Way Door** (cần migration database).
+- **Vòng lặp Review Nghiêm ngặt (Strict Review Loop):**
+  1. Coordinator gắn watcher sự kiện:
+     ```bash
+     orca automations watch-pr <owner/repo#n> --bot Zip --prompt "..."
+     ```
+  2. Báo cáo Bot Review bắt buộc có format 5 mục:
+     - **Verdict:** `[LGTM]` hoặc `[CHANGES_REQUESTED]`
+     - **What changed:** 2-4 bullet points kèm path file.
+     - **Verification:** Tóm tắt tests/lint/build.
+     - **Action items:** Chỉ rõ `file:line` và cách fix (nếu có lỗi).
+     - **Merge danger:** Đánh giá rủi ro và blast radius.
+  3. Nếu có phản biện, Worker sửa lỗi, commit và push lại. Vòng lặp tiếp diễn đến khi **Bot Review kết luận `[LGTM]` và 0 unresolved threads**.
+
+### Giai đoạn 6: Auto Squash-Merge & Retrospective (`/retro`)
+- Khi đủ 3 điều kiện: CI xanh 100% + Bot Review `[LGTM]` + 0 unresolved threads:
+  - Thực hiện auto squash-merge: `gh pr merge <n> --squash --delete-branch`.
+  - Đóng Item (`orca bot item done <n>`).
+- **`/retro` - Tiến hóa Môi trường:**
+  - Nhìn lại toàn bộ phiên làm việc, rút ra bài học kinh nghiệm.
+  - Các lỗi cơ học $\rightarrow$ Chuyển hóa thành deterministic automated checks trong CI/linter.
+  - Các phán đoán nghiệp vụ $\rightarrow$ Lưu vào `MEMORY.md` và `memory/journal/YYYY-MM.md` để các phiên sau không lặp lại.
+
+---
+
+## 3. Tối Ưu Quota AI Theo Chuẩn Kỹ Nghệ
+
+1. **Self-Contained Worker:** Worker tự chịu trách nhiệm toàn bộ vòng đời ticket từ TDD đến khi PR mergeable.
+2. **Ephemeral Runs (`--chat new`):** Cô lập các watcher vào phiên độc lập để không làm phình chat chính.
+3. **Zero-Overhead Inspection:** Cấm `orca terminal read --screen`; 100% dùng `gh pr view --json` (~50 tokens) hoặc `orca terminal read --limit 5`.
+4. **Context Hygiene:** Chạy `/compact` khi Context Gauge vượt 70%; chạy `new-chat` sau mỗi milestone lớn để reset chi phí turn từ 200k tokens về 3k tokens.

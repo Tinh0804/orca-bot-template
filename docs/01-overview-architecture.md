@@ -79,10 +79,13 @@ Orca đóng vai trò là hệ điều hành đa agent, quản lý phiên làm vi
 
 ---
 
-## 3. Luồng Phối hợp Giữa Orca và AGY
+## 3. Luồng Phối hợp Giữa Orca và AGY (Chuẩn Matt Pocock)
 
-1. **Giao nhiệm vụ:** Orca Bot (Zip) nhận yêu cầu, tạo Item theo dõi (`orca bot item add`), sau đó gửi spec vào terminal worker đang chạy AGY (`orca terminal send`).
-2. **Thực thi:** AGY trong terminal tiếp nhận spec, đối chiếu với quy tắc `GEMINI.md`, thực hiện lập trình và kiểm thử.
-3. **Mở Pull Request:** AGY tạo commit và mở PR qua `gh pr create`.
-4. **Theo dõi Sự kiện (Event-Driven):** Zip gắn `orca automations watch-pr <pr-number>` và đặt trạng thái Item sang `waiting`.
-5. **Đánh giá & Merge:** Khi có sự kiện review và CI pass, Zip kiểm tra điều kiện an toàn và tiến hành auto squash-merge.
+Quy trình điều phối thực hiện qua 6 giai đoạn tiêu chuẩn kỹ nghệ:
+
+1. **Thẩm vấn Kỹ thuật (Grilling - `/grill-me`):** Orca Coordinator (Zip) phỏng vấn lập trình viên để làm rõ yêu cầu, rà soát edge cases và chốt thiết kế trước khi code.
+2. **Lập Spec & Chia Tickets (`/to-spec` $\rightarrow$ `/to-tickets`):** Chuyển kết quả thẩm vấn thành bản đặc tả kỹ thuật và chia nhỏ thành các tracer-bullet tickets độc lập kèm khai báo blocking edges.
+3. **Dispatch & Lập trình TDD (`/tdd`):** Giao ticket vào terminal worker với cửa sổ ngữ cảnh mới tinh tươm (Fresh Context Window). Worker AGY lập trình theo chu trình Red $\rightarrow$ Green $\rightarrow$ Refactor.
+4. **Đánh giá Hai Trục (`/code-review`):** Worker tự đối chiếu mã nguồn trên 2 trục: Trục Tiêu chuẩn (Standards) và Trục Nghiệm thu (Spec Acceptance), đảm bảo 100% checks xanh.
+5. **Mở PR Chuẩn (`/pr`) & Theo dõi Event (`watch-pr`):** Mở PR với bằng chứng Before/After và nhận định Two-way door. Zip gắn watcher sự kiện và tiến hành vòng lặp phản biện/sửa lỗi cho đến khi Bot Review đạt `[LGTM]`.
+6. **Auto Squash-Merge & Retrospective (`/retro`):** Tự động squash-merge vào nhánh chính và lưu đúc rút kinh nghiệm vào `MEMORY.md`.

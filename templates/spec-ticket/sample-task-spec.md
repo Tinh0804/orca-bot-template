@@ -1,17 +1,19 @@
 # M10-T04: Zero-Cost TTS Strategy Router & Audio Upload
 
-> **Ví dụ Mẫu Thực tế (Sample Spec Ticket)**  
+> **Ví dụ Mẫu Thực tế (Sample Tracer-Bullet Ticket Chuẩn Matt Pocock)**  
 > Tác vụ triển khai bộ định tuyến chuyển đổi văn bản thành giọng nói chi phí 0 đồng kèm tính năng tải tệp âm thanh.
 
 ---
 
-## 1. Thông tin Chung (Metadata)
+## 1. Thông tin Chung (Metadata & Blocking Edges)
 
 | Trường | Giá trị |
 | :--- | :--- |
 | **Ticket ID** | `M10-T04` (Backlog: `TASK-2`) |
 | **Loại tác vụ** | `Feature` |
 | **Mức độ ưu tiên** | `P1 - High` |
+| **Bị chặn bởi (Blocked by)** | `None` (Tracer-bullet độc lập) |
+| **Chặn các task (Blocks)** | `TASK-3` (Tích hợp Audio Player UI) |
 | **Mô-đun ảnh hưởng** | `src/audio/` |
 | **Branch mục tiêu** | `main` |
 | **Branch làm việc** | `feat/audio-tts-strategy-router-m10-t04` |
