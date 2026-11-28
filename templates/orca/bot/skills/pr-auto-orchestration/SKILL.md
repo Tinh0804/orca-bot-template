@@ -12,7 +12,7 @@ Use this skill whenever orchestrating development tasks that produce GitHub Pull
 - Track every deliverable in an Item (`orca bot item add` / `orca bot item link`).
 - Manage project tasks strictly via `Backlog.md` (`npx backlog task/board`); do NOT require updating progress or reports in `docs/TASK_REPORTS.md` or `docs/implementation-plan.md`.
 
-## 2. When a PR is opened on a connected repo (e.g. `manhhuy140805/vidzflow`)
+## 2. When a PR is opened on a connected repo (e.g. `<your-org>/<your-repo>`)
 1. Do NOT create polling crons (`* * * * *`) or repeated timer loops for GitHub CI/PR status.
 2. Attach a single event wait:
    ```bash
@@ -35,7 +35,7 @@ Use this skill whenever orchestrating development tasks that produce GitHub Pull
    - Bot review has finished and explicitly posted `[LGTM]`.
    - 0 unresolved review threads.
    - 100% CI checks green (`SUCCESS`).
-   -> For `manhhuy140805/vidzflow`: automatically run `gh pr merge <n> --squash`, close the Item (`orca bot item done <n>`), append to `memory/journal/YYYY-MM.md`, report in the project chat, and dispatch the next task to the existing terminal.
+   -> For `<your-org>/<your-repo>`: automatically run `gh pr merge <n> --squash`, close the Item (`orca bot item done <n>`), append to `memory/journal/YYYY-MM.md`, report in the project chat, and dispatch the next task to the existing terminal.
    -> For other projects without auto-merge authorization: report ready-to-merge với PR URL and await owner confirmation.
 
 ## 4. Quota & Context Lifecycle Optimization (Tiết kiệm 80% Token)

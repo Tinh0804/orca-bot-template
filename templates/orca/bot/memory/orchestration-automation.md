@@ -6,19 +6,19 @@ Quy trình chuẩn áp dụng cho Zip khi điều phối các dự án (đặc b
 - **Tái sử dụng tài nguyên đang mở:** Chỉ gửi việc cho các agent/terminal/workspace đang mở sẵn (`orca worktree ps` / `orca terminal list`), không tự ý tạo worktree mới hay mở cửa sổ agent thừa.
 - **Event-Driven thay cho Polling:**
   - Khi worker chưa mở PR: có thể dùng tối đa 1 timer `--once --by` để kiểm tra terminal hoàn thành task.
-  - Ngay khi worker mở PR trên repo đã kết nối Orca GitHub App (như `manhhuy140805/vidzflow`): **không dùng cron `* * * * *` hay timer lặp** để poll PR/CI. Dùng ngay:
+  - Ngay khi worker mở PR trên repo đã kết nối Orca GitHub App (như `<your-org>/<your-repo>`): **không dùng cron `* * * * *` hay timer lặp** để poll PR/CI. Dùng ngay:
     ```bash
     orca automations watch-pr <owner/repo#n> --bot Zip --prompt "..."
     ```
   - Lưu trạng thái vào Item (`orca bot item set <n> --status waiting --note "Chờ watch-pr ..."`).
 
 ## 2. Automations toàn cục đã kích hoạt
-1. **Auto-Review PR Mới (VidzFlow)** (`github.pr_opened` với `in=manhhuy140805/vidzflow from=me`, `--runs-in new --results-to thread`):
+1. **Auto-Review PR Mới (VidzFlow)** (`github.pr_opened` với `in=<your-org>/<your-repo> from=me`, `--runs-in new --results-to thread`):
    - Tự thức dậy khi PR mới được mở (kể cả từ bạn hoặc worker).
    - Review diff theo ràng buộc dự án (Modular Monolith, SQLite on-disk WAL, 2GB RAM, ADR-OM-01, RESTful API, tests và cập nhật trạng thái qua Backlog.md, không yêu cầu cập nhật docs/TASK_REPORTS.md).
    - Trả lời trực tiếp bằng `orca bot reply` (`--note path:line:text`), phân loại `[BLOCKING]` / `[NIT]` / `[LGTM]`.
-   - Nếu có `[BLOCKING]`, báo ngay về chat điều phối `vidzflow` (`0528b169-12fb-4a2b-9444-8893efd48513`).
-2. **VidzFlow CI Failure Watcher** (`github.ci_failed` với `in=manhhuy140805/vidzflow`, `--runs-in chat:0528b169-12fb-4a2b-9444-8893efd48513`):
+   - Nếu có `[BLOCKING]`, báo ngay về chat điều phối `vidzflow` (`<project-chat-id>`).
+2. **VidzFlow CI Failure Watcher** (`github.ci_failed` với `in=<your-org>/<your-repo>`, `--runs-in chat:<project-chat-id>`):
    - Tự thức dậy khi có check/workflow fail (kể cả trên `main` hay PR chưa gắn `watch-pr`), đọc log qua `gh run view --log-failed` và đẩy fix về terminal đang mở sẵn.
 
 ## 3. Quy tắc Vòng lặp Review & Merge Loop Bắt buộc (Strict Review Loop)

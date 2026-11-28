@@ -52,7 +52,7 @@ fi
 ### 2.2. Cấu hình Thư mục `~/.gemini/`
 Sao chép cấu hình mẫu từ repository:
 ```bash
-REPO_DIR="$HOME/3.Repo/setup-agy-and-bot-orca"
+REPO_DIR="$(pwd)"
 
 mkdir -p ~/.gemini/antigravity-cli ~/.gemini/config
 
@@ -95,7 +95,7 @@ chmod +x ~/.local/bin/orca
 
 ### 3.2. Cấu hình Bot Zip (`~/.orca/bots/zip-2/`)
 ```bash
-REPO_DIR="$HOME/3.Repo/setup-agy-and-bot-orca"
+REPO_DIR="$(pwd)"
 BOT_DIR="$HOME/.orca/bots/zip-2"
 
 mkdir -p "$BOT_DIR/memory/journal" "$BOT_DIR/skills/pr-auto-orchestration"

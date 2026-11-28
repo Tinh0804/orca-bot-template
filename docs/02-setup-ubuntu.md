@@ -36,7 +36,7 @@ Tài liệu này tập trung hướng dẫn cài đặt và cấu hình hai thà
 Sao chép các tệp cấu hình mẫu từ thư mục `templates/gemini/`:
 
 ```bash
-REPO_DIR="$HOME/3.Repo/setup-agy-and-bot-orca"
+REPO_DIR="$(pwd)"
 
 mkdir -p ~/.gemini/antigravity-cli ~/.gemini/config ~/.gemini/config/scripts
 
@@ -87,7 +87,7 @@ orca status || orca --version
 Khởi tạo cấu trúc dữ liệu cho bot điều phối:
 
 ```bash
-REPO_DIR="$HOME/3.Repo/setup-agy-and-bot-orca"
+REPO_DIR="$(pwd)"
 BOT_DIR="$HOME/.orca/bots/zip-2"
 
 mkdir -p "$BOT_DIR/memory/journal" "$BOT_DIR/skills/pr-auto-orchestration"

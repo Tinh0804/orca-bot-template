@@ -3,14 +3,14 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "/home/manhhuy/.bun/bin/bun /home/manhhuy/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli context",
+        "command": "__USER_HOME__/.bun/bin/bun __USER_HOME__/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli context",
         "timeout": 30
       }
     ],
     "PreInvocation": [
       {
         "type": "command",
-        "command": "/home/manhhuy/.bun/bin/bun /home/manhhuy/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli session-init",
+        "command": "__USER_HOME__/.bun/bin/bun __USER_HOME__/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli session-init",
         "timeout": 30
       }
     ],
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/manhhuy/.bun/bin/bun /home/manhhuy/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli observation",
+            "command": "__USER_HOME__/.bun/bin/bun __USER_HOME__/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli observation",
             "timeout": 30
           }
         ]
@@ -29,14 +29,14 @@
     "PostInvocation": [
       {
         "type": "command",
-        "command": "/home/manhhuy/.bun/bin/bun /home/manhhuy/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli observation",
+        "command": "__USER_HOME__/.bun/bin/bun __USER_HOME__/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli observation",
         "timeout": 30
       }
     ],
     "Stop": [
       {
         "type": "command",
-        "command": "/home/manhhuy/.bun/bin/bun /home/manhhuy/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli summarize",
+        "command": "__USER_HOME__/.bun/bin/bun __USER_HOME__/.claude/plugins/marketplaces/thedotmack/plugin/scripts/worker-service.cjs hook antigravity-cli summarize",
         "timeout": 30
       }
     ]
@@ -61,21 +61,21 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PreInvocation'\\'' /bin/sh '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
+        "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PreInvocation'\\'' /bin/sh '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
         "timeout": 10
       }
     ],
     "PostInvocation": [
       {
         "type": "command",
-        "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PostInvocation'\\'' /bin/sh '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
+        "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PostInvocation'\\'' /bin/sh '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
         "timeout": 10
       }
     ],
     "Stop": [
       {
         "type": "command",
-        "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''Stop'\\'' /bin/sh '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{\"decision\":\"\"}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
+        "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''Stop'\\'' /bin/sh '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{\"decision\":\"\"}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
         "timeout": 10
       }
     ],
@@ -85,7 +85,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PreToolUse'\\'' /bin/sh '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\''; else { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
+            "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PreToolUse'\\'' /bin/sh '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\''; else { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
             "timeout": 10
           }
         ]
@@ -97,7 +97,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PostToolUse'\\'' /bin/sh '\\''/home/manhhuy/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
+            "command": "/bin/sh -c 'ORCA_HOOK_AGENT_PID=\"${PPID:-}\"; export ORCA_HOOK_AGENT_PID; if [ -n \"${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}\" ] && [ -f '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -r '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ] && [ -x '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\'' ]; then ORCA_ANTIGRAVITY_EVENT='\\''PostToolUse'\\'' /bin/sh '\\''__USER_HOME__/.orca/agent-hooks/antigravity-hook.sh'\\''; else printf '\\''%s\\n'\\'' '\\''{}'\\''; { exec 3<&0; { { command -p cat 2>/dev/null || cat; } <&3 || :; } >/dev/null 2>&1 & }; fi'",
             "timeout": 10
           }
         ]
@@ -108,7 +108,7 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "node /home/manhhuy/.gemini/config/scripts/memory-guard.js",
+        "command": "node __USER_HOME__/.gemini/config/scripts/memory-guard.js",
         "timeout": 5
       }
     ]

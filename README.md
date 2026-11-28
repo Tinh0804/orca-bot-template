@@ -26,7 +26,8 @@ Kho lưu trữ tài liệu kỹ thuật và bộ cấu hình mẫu chuẩn hóa 
 
 ### 1. Trên Ubuntu / Linux / WSL2:
 ```bash
-cd ~/3.Repo/setup-agy-and-bot-orca
+git clone https://github.com/manhhuy140805/setup-agy-and-bot-orca.git
+cd setup-agy-and-bot-orca
 
 # Chạy script cấu hình AGY và Orca
 bash scripts/install-ubuntu.sh
@@ -37,7 +38,8 @@ bash scripts/check-health.sh
 
 ### 2. Trên macOS:
 ```bash
-cd ~/3.Repo/setup-agy-and-bot-orca
+git clone https://github.com/manhhuy140805/setup-agy-and-bot-orca.git
+cd setup-agy-and-bot-orca
 
 # Chạy script cấu hình trên macOS
 bash scripts/install-macos.sh

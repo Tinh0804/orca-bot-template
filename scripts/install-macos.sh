@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Script Cài đặt & Cấu hình AGY và Orca Bot (macOS)
-# Tập trung 100% vào Antigravity (AGY) và Orca Platform
+# Tự động nhận diện thư mục Home ($HOME) và User ($USER) trên macOS
 # ==============================================================================
 
 set -euo pipefail
@@ -16,10 +16,13 @@ log_success() { echo -e "${GREEN}[OK]${NC} $1"; }
 log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TARGET_HOME="$HOME"
 
 echo -e "${GREEN}======================================================${NC}"
 echo -e "${GREEN}   Cài đặt & Cấu hình AGY và Orca Bot (macOS)         ${NC}"
 echo -e "${GREEN}======================================================${NC}"
+log_info "Thư mục nguồn (Repo): $REPO_ROOT"
+log_info "Thư mục đích người dùng: $TARGET_HOME"
 
 # 1. Kiểm tra Homebrew và jq
 if ! command -v jq >/dev/null 2>&1; then
@@ -34,21 +37,23 @@ if command -v brew >/dev/null 2>&1; then
   brew install --cask font-fira-code-nerd-font || true
 fi
 
-# 3. Cấu hình Antigravity (~/.gemini/)
+# 3. Cấu hình Antigravity (~/.gemini/) với đường dẫn động
 log_info "3. Cấu hình Antigravity (AGY)..."
-mkdir -p "$HOME/.gemini/antigravity-cli" "$HOME/.gemini/config" "$HOME/.local/bin"
+mkdir -p "$TARGET_HOME/.gemini/antigravity-cli" "$TARGET_HOME/.gemini/config" "$TARGET_HOME/.local/bin"
 
-cp "$REPO_ROOT/templates/gemini/settings.json" "$HOME/.gemini/antigravity-cli/settings.json"
-cp "$REPO_ROOT/templates/gemini/statusline.sh" "$HOME/.gemini/antigravity-cli/statusline.sh"
-chmod +x "$HOME/.gemini/antigravity-cli/statusline.sh"
-cp "$REPO_ROOT/templates/gemini/GEMINI.md" "$HOME/.gemini/GEMINI.md"
-cp "$REPO_ROOT/templates/gemini/hooks.json" "$HOME/.gemini/config/hooks.json"
-cp "$REPO_ROOT/templates/gemini/mcp_config.json" "$HOME/.gemini/config/mcp_config.json"
+# Tự động thay thế placeholder __USER_HOME__ bằng đường dẫn $HOME thực tế của máy
+sed "s|__USER_HOME__|$TARGET_HOME|g" "$REPO_ROOT/templates/gemini/settings.json" > "$TARGET_HOME/.gemini/antigravity-cli/settings.json"
+sed "s|__USER_HOME__|$TARGET_HOME|g" "$REPO_ROOT/templates/gemini/hooks.json" > "$TARGET_HOME/.gemini/config/hooks.json"
+sed "s|__USER_HOME__|$TARGET_HOME|g" "$REPO_ROOT/templates/gemini/mcp_config.json" > "$TARGET_HOME/.gemini/config/mcp_config.json"
+
+cp "$REPO_ROOT/templates/gemini/statusline.sh" "$TARGET_HOME/.gemini/antigravity-cli/statusline.sh"
+chmod +x "$TARGET_HOME/.gemini/antigravity-cli/statusline.sh"
+cp "$REPO_ROOT/templates/gemini/GEMINI.md" "$TARGET_HOME/.gemini/GEMINI.md"
 log_success "Đã cập nhật ~/.gemini/ hoàn tất."
 
 # 4. Shim Orca trên macOS
 log_info "4. Tạo Orca CLI Shim cho macOS..."
-cat << 'EOF' > "$HOME/.local/bin/orca"
+cat << 'EOF' > "$TARGET_HOME/.local/bin/orca"
 #!/usr/bin/env bash
 ORCA_APP="/Applications/Orca.app/Contents/MacOS/orca"
 ORCA_IDE="/Applications/Orca.app/Contents/MacOS/orca-ide"
@@ -64,12 +69,12 @@ else
   exit 1
 fi
 EOF
-chmod +x "$HOME/.local/bin/orca"
-log_success "Đã tạo shim tại $HOME/.local/bin/orca"
+chmod +x "$TARGET_HOME/.local/bin/orca"
+log_success "Đã tạo shim tại $TARGET_HOME/.local/bin/orca"
 
 # 5. Cấu hình Bot Zip
 log_info "5. Thiết lập Bot Zip..."
-BOT_DIR="$HOME/.orca/bots/zip-2"
+BOT_DIR="$TARGET_HOME/.orca/bots/zip-2"
 mkdir -p "$BOT_DIR/memory/journal" "$BOT_DIR/skills/pr-auto-orchestration"
 
 cp "$REPO_ROOT/templates/orca/bot/bot.json" "$BOT_DIR/bot.json"
@@ -81,8 +86,8 @@ touch "$BOT_DIR/memory/journal/$(date +'%Y-%m').md"
 log_success "Đã cấu hình Bot Zip tại $BOT_DIR."
 
 # 6. Cập nhật PATH
-if [ -f "$HOME/.zshrc" ] && ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.zshrc"; then
-  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
+if [ -f "$TARGET_HOME/.zshrc" ] && ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$TARGET_HOME/.zshrc"; then
+  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$TARGET_HOME/.zshrc"
 fi
 
 echo -e "\n${GREEN}======================================================${NC}"
