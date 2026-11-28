@@ -3,9 +3,67 @@
 [![OS Support](https://img.shields.io/badge/OS-Ubuntu%20%7C%20macOS%20%7C%20Windows%20WSL2-blue)](README.md)
 [![Agent](https://img.shields.io/badge/Agent-Antigravity%20(AGY)-purple)](docs/05-antigravity-deep-dive.md)
 [![Bot](https://img.shields.io/badge/Orchestrator-Orca%20Bot%20(Zip)-green)](docs/06-orca-bot-deep-dive.md)
+[![Skills](https://img.shields.io/badge/Skills-skills--antigravity-orange)](https://github.com/manhhuy140805/skills-antigravity)
 [![License](https://img.shields.io/badge/License-MIT-brightgreen)](README.md)
 
-Kho lưu trữ tài liệu kỹ thuật và bộ cấu hình mẫu chuẩn hóa tập trung **100% vào Antigravity (AGY)** và **Orca Platform (Orca Bot Zip)**, hỗ trợ đầy đủ trên 3 hệ điều hành: **Ubuntu / Linux**, **macOS**, và **Windows (WSL2)**.
+Kho lưu trữ tài liệu kỹ thuật, bộ cấu hình mẫu chuẩn hóa và hướng dẫn triển khai tập trung **100% vào Antigravity (AGY)** và **Orca Platform (Orca Bot Zip)**, hỗ trợ đầy đủ trên 3 hệ điều hành: **Ubuntu / Linux**, **macOS**, và **Windows (WSL2)**.
+
+---
+
+## 💡 Hệ thống AGY & Orca Bot Có Thể Làm Được Gì? (Capabilities & Superpowers)
+
+Sự kết hợp giữa **Orca Platform** (Nền tảng điều phối đa agent) và **Antigravity - AGY** (CLI Engine lập trình thực chiến) tạo ra một cỗ máy phát triển phần mềm tự động hóa gần như 100%:
+
+### 1. 🤖 Điều phối Đa Agent Tự động (Autonomous Multi-Agent Orchestration)
+- **Orca Bot (Zip)** đóng vai trò như một **Tech Lead / Engineering Manager**: tiếp nhận yêu cầu từ lập trình viên, đọc tài liệu spec, chia nhỏ nhiệm vụ và phân công vào từng terminal worker đang mở sẵn (`orca terminal send`).
+- Điều phối song song nhiều terminal: một worker giải quyết backend, một worker làm frontend, một worker viết test mà không gây xung đột tài nguyên.
+
+### 2. 💻 Lập trình Độc lập với Quy trình TDD Nghiêm ngặt
+- **AGY CLI** chạy trực tiếp trong terminal với quyền hạn được kiểm soát (`permissions.allow`).
+- Tự động tra cứu tài liệu mới nhất qua `ctx7` (Context7), định nghĩa DTOs/Interfaces, viết unit tests kiểm thử trước (Red phase), viết code xử lý (Green phase) và tự động chạy `typecheck`, `lint`, `test`, `build`.
+
+### 3. 🔄 Khép kín Toàn bộ Vòng đời Pull Request (Self-Contained PR Lifecycle)
+- Worker AGY tự tạo nhánh Git (`feat/...`), commit chuẩn **Conventional Commits** và mở Pull Request qua GitHub CLI (`gh pr create`).
+- Khi PR mở, hệ thống kích hoạt **Auto-Reviewer Bot** (`github.pr_opened`) phân tích từng dòng diff và để lại nhận xét chuẩn kỹ thuật (`[LGTM]` hoặc `[CHANGES_REQUESTED]`).
+- Worker tự đọc review feedback, tự sửa code, commit và push cập nhật. Vòng lặp phản biện/sửa lỗi diễn ra tự động cho đến khi đạt **100% sạch lỗi và 0 unresolved threads**.
+
+### 4. ⚡ Tự động Squash-Merge An toàn Tuyệt đối
+- Ngay khi thỏa mãn đồng thời 3 điều kiện:
+  1. Bot Review chính thức kết luận `[LGTM]`.
+  2. 0 unresolved review threads trên GitHub.
+  3. 100% CI Checks xanh (`SUCCESS`).
+- Hệ thống tự động thực thi **Squash-Merge vào `main`**, xóa nhánh làm việc, đóng task trong hệ thống quản lý và tự động giao tiếp task tiếp theo.
+
+### 5. 💰 Tiết kiệm tới 80% Chi phí Quota AI Token
+- Sử dụng cơ chế **Event-Driven Watcher** (`watch-pr`) thay vì chạy cron/timer polling lặp lại làm phình context.
+- Giám sát trạng thái siêu nhẹ qua JSON (`gh pr view --json`) thay vì in toàn màn hình terminal (tiết kiệm hàng ngàn token mỗi lượt kiểm tra).
+- Tích hợp thanh **Powerline Statusline** đo đạc % Context Window thời gian thực kèm cảnh báo nén ngữ cảnh (`/compact`) và reset phiên (`new-chat`).
+
+---
+
+## 🌟 Bộ Kỹ Năng Đề Xuất Cho AGY (Antigravity Skills Collection)
+
+Để AGY phát huy tối đa khả năng lập trình an toàn và tuân thủ chuẩn mực dự án, hệ thống sử dụng kho kỹ năng mở rộng tại:  
+👉 **Repository:** [manhhuy140805/skills-antigravity](https://github.com/manhhuy140805/skills-antigravity)
+
+### Cài đặt nhanh toàn bộ Skill (1-Click Install):
+```bash
+# Clone toàn bộ bộ skill vào thư mục cấu hình toàn cục của AGY
+git clone https://github.com/manhhuy140805/skills-antigravity.git ~/.gemini/config/skills
+```
+
+### Bảng Tổng hợp Kỹ năng Đang Sử Dụng:
+
+| Kỹ Năng (Skill) | Liên kết GitHub | Vai trò & Ứng Dụng Thực Chiến |
+| :--- | :--- | :--- |
+| **`agent-workflow`** | [agent-workflow ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/agent-workflow) | **Quy trình làm việc chuẩn mực 7 giai đoạn:** Điều phối toàn diện từ tiếp nhận task, grilling yêu cầu, phân nhánh Git, TDD implementation, quality gate đến PR review loop. |
+| **`frontend-backend-integration`** | [frontend-backend-integration ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/frontend-backend-integration) | **Tích hợp Frontend - Backend an toàn:** Tiêu thụ API contract chuẩn (Auth, Profiles, CRUD, Upload, Pagination), coi Backend là nguồn sự thật bất biến (Read-only). |
+| **`git-convention`** | [git-convention ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/git-convention) | **Quy chuẩn Git chuyên nghiệp:** Chuẩn hóa Conventional Commits, quy tắc đặt tên branch, cấu trúc PR description và quy trình squash-merge an toàn. |
+| **`project-task-rules`** | [project-task-rules ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/project-task-rules) | **Quy tắc can thiệp mã nguồn:** Giới hạn phạm vi thay đổi tối thiểu, kiểm thử trước/sau chỉnh sửa, chống sửa code lan man và xuất báo cáo hoàn tất chuẩn. |
+| **`worktree-setup`** | [worktree-setup ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/worktree-setup) | **Quản lý Git Worktree cô lập:** Khởi tạo workspace độc lập tại `.worktrees/` để thực hiện nhiều task cùng lúc mà không làm gián đoạn nhánh hiện tại. |
+| **`general-analysis-report`** | [general-analysis-report ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/general-analysis-report) | **Báo cáo kỹ thuật đa chiều:** Phân tích mã nguồn chuyên sâu, đánh giá rủi ro kiến trúc, tổng hợp đa góc nhìn với các mức độ kiểm chứng bằng chứng rõ ràng. |
+| **`workspace-and-git-rules`** | [workspace-and-git-rules ↗](https://github.com/manhhuy140805/skills-antigravity/tree/main/workspace-and-git-rules) | **Bảo mật mã nguồn & Secrets:** Bảo vệ an toàn các tệp nhạy cảm (`.env`, private keys), thiết lập ranh giới thao tác an toàn khi chạy các lệnh shell. |
+| **`pr-auto-orchestration`** | [Xem trong templates ↗](templates/orca/bot/skills/pr-auto-orchestration/SKILL.md) | **Điều phối PR Event-Driven (Orca Bot):** Kỹ năng cốt lõi của Bot Zip để gắn `watch-pr`, theo dõi CI failure và tự động squash-merge khi đủ điều kiện. |
 
 ---
 
@@ -22,14 +80,15 @@ Kho lưu trữ tài liệu kỹ thuật và bộ cấu hình mẫu chuẩn hóa 
 
 ---
 
-## ⚡ Cài đặt Nhanh Cấu hình AGY & Orca
+## ⚡ Cài đặt Nhanh Cấu hình AGY & Orca (Dưới 3 Phút)
 
 ### 1. Trên Ubuntu / Linux / WSL2:
 ```bash
+# Clone repository về máy
 git clone https://github.com/manhhuy140805/setup-agy-and-bot-orca.git
 cd setup-agy-and-bot-orca
 
-# Chạy script cấu hình AGY và Orca
+# Chạy script cấu hình tự động (tự nhận diện $HOME và $USER)
 bash scripts/install-ubuntu.sh
 
 # Kiểm tra sức khỏe toàn hệ thống
@@ -75,6 +134,7 @@ flowchart TD
         Rules["Quy tắc toàn cục (GEMINI.md)"]
         Hooks["Lifecycle Hooks (hooks.json)"]
         MCP["Cấu hình MCP (mcp_config.json)"]
+        Skills["Skills: agent-workflow, git-convention..."]
     end
 
     subgraph GitHubPipeline["GitHub CI & Review Loop"]
