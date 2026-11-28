@@ -9,8 +9,10 @@ Use this skill whenever orchestrating development tasks that produce GitHub Pull
 
 ## 1. When a worker starts or works on code
 - Reuse existing open workspaces/terminals (`orca worktree ps`, `orca terminal list`); do NOT create new child worktrees or extra agent windows unless explicitly requested.
+- Structure deliverables as Matt Pocock **Tracer-Bullet Tickets** (`/to-tickets`) declaring explicit **blocking edges** (`Blocked by` / `Blocks`).
 - Track every deliverable in an Item (`orca bot item add` / `orca bot item link`).
 - Manage project tasks strictly via `Backlog.md` (`npx backlog task/board`); do NOT require updating progress or reports in `docs/TASK_REPORTS.md` or `docs/implementation-plan.md`.
+- Enforce Context Hygiene: each worker executes in a fresh context window, runs strict TDD (`/tdd`), performs two-axis self-review (`/code-review`: Standards + Spec), and opens PR following `/pr` guidelines (Before/After evidence + Two-Way Door call).
 
 ## 2. When a PR is opened on a connected repo (e.g. `<your-org>/<your-repo>`)
 1. Do NOT create polling crons (`* * * * *`) or repeated timer loops for GitHub CI/PR status.
