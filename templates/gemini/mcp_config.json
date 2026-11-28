@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "claude-mem": {
+      "command": "/home/manhhuy/.nvm/versions/node/v24.19.0/bin/node",
+      "args": [
+        "/home/manhhuy/.claude/plugins/marketplaces/thedotmack/plugin/scripts/mcp-server.cjs"
+      ]
+    }
+  }
+}
