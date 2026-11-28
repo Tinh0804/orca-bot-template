@@ -18,6 +18,7 @@ Kho lưu trữ tài liệu kỹ thuật và bộ cấu hình mẫu chuẩn hóa 
 5. [Phân tích Chuyên sâu Antigravity (Settings, Statusline, Hooks, MCP)](docs/05-antigravity-deep-dive.md)
 6. [Phân tích Chuyên sâu Orca Platform & Bot Zip](docs/06-orca-bot-deep-dive.md)
 7. [Tối ưu Hóa Quota AI & Vòng đời Phiên Chat (Tiết kiệm 80% Token)](docs/07-quota-and-best-practices.md)
+8. [Mẫu Spec Ticket Chuẩn Điều Phối (Task Spec Template)](templates/spec-ticket/task-spec-template.md) *(kèm [Ví dụ thực tế](templates/spec-ticket/sample-task-spec.md))*
 
 ---
 
@@ -122,6 +123,9 @@ setup-agy-and-bot-orca/
 │           │   └── orchestration-automation.md # SOP điều phối chuẩn
 │           └── skills/
 │               └── pr-auto-orchestration/SKILL.md # Skill xử lý PR và auto squash-merge
+│   └── spec-ticket/                   # Mẫu mô tả task chuẩn hóa cho Worker
+│       ├── task-spec-template.md      # Template 8 mục chi tiết (TDD, DoD, Scope)
+│       └── sample-task-spec.md        # Ví dụ thực tế mẫu (M10-T04 TTS Router)
 └── scripts/                           # Script thiết lập tự động & kiểm tra
     ├── check-health.sh                # Kiểm tra 14 tiêu chí chuẩn hóa của AGY & Orca
     ├── install-ubuntu.sh              # Cài đặt tự động cấu hình trên Ubuntu

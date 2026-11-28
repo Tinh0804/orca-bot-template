@@ -108,3 +108,14 @@ flowchart TD
 3. **Verification:** Báo cáo kiểm thử (`tests pass, lint pass, build ok`).
 4. **Action items:** Nếu có lỗi, chỉ rõ chính xác `file:line`, nguyên nhân và giải pháp sửa chữa.
 5. **Merge danger:** Đánh giá rủi ro (Two-way door, blast radius).
+
+---
+
+## 5. Mẫu Spec Ticket Điều Phối Chuẩn (Task Spec Template)
+
+Khi Coordinator giao việc cho Worker Terminal qua `orca terminal send` hoặc ghi nhận trong backlog:
+- **Template Spec Ticket chuẩn:** [task-spec-template.md](../templates/spec-ticket/task-spec-template.md)
+  - Bao quát 8 phần cốt lõi: Metadata, Context & Mục tiêu, Ràng buộc kiến trúc, Scope file (tạo mới/sửa/cấm sửa), Quy trình triển khai TDD, Lệnh kiểm thử nghiệm thu (DoD), Quy tắc vòng đời PR tự quản và Đánh giá rủi ro.
+- **Ví dụ mẫu thực tế:** [sample-task-spec.md](../templates/spec-ticket/sample-task-spec.md)
+  - Tác vụ thực tế `M10-T04: Zero-Cost TTS Strategy Router & Audio Upload`.
+
