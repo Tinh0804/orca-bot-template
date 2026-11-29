@@ -17,7 +17,7 @@
 | **Mô-đun ảnh hưởng** | `src/audio/` |
 | **Branch mục tiêu** | `main` |
 | **Branch làm việc** | `feat/audio-tts-strategy-router-m10-t04` |
-| **Worker phân công** | `vidzflow-sub-2` |
+| **Worker phân công** | `worker-1` |
 
 ---
 
