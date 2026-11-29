@@ -1,10 +1,23 @@
-# Architectural Decisions & Gotchas
+# Decisions & Gotchas
 
-> Record settled technical decisions and hard-won gotchas here so agents do not reinvent rules or repeat mistakes.
-> Format: `- [YYYY-MM-DD] <Decision/Gotcha>: <Rule> — <Why>`
+> Living log of settled technical decisions and known gotchas for **[PROJECT_NAME]**.
+> Purpose: prevent agents from re-debating settled choices or repeating environment/codebase mistakes.
 
-## Settled Decisions
-- `[YYYY-MM-DD] Example: Keep auth verification at the gateway/middleware layer — avoids duplicating token validation across modules.`
+---
+
+## Recording Rules
+- **Read before making structural changes** or introducing new patterns.
+- **Add an entry only when** a task settles an important trade-off, establishes a project-wide rule, or uncovers a non-obvious gotcha.
+- **Format:** `- [YYYY-MM-DD] **<Topic>:** <Decision or Gotcha> — <Why>`
+- Keep entries to one concise line; move obsolete rules to **Superseded** instead of deleting context silently.
+
+---
+
+## Active Decisions
+- `[Add settled project decisions here]`
 
 ## Known Gotchas
-- `[YYYY-MM-DD] Example: Run codegen/schema check before tests when modifying database models.`
+- `[Add non-obvious codebase, build, or environment quirks here]`
+
+## Superseded
+- *(Move replaced decisions here with a reference to the newer rule.)*

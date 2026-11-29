@@ -109,6 +109,8 @@ render_template() {
 render_template "AGENTS.md"
 render_template ".agent/memory/preferences.md"
 render_template ".agent/memory/decisions.md"
+render_template ".agent/instructions/working-method.md"
+render_template ".agent/instructions/architecture.md"
 render_template ".agent/instructions/runbook.md"
 render_template ".agent/instructions/security.md"
 

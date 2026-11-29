@@ -47,6 +47,7 @@ PASSED_CHECKS=0
 pass() { echo -e "  [${GREEN}PASS${NC}] $1"; }
 fail() { echo -e "  [${RED}FAIL${NC}] $1"; }
 warn() { echo -e "  [${YELLOW}WARN${NC}] $1"; }
+info() { echo -e "  [${BLUE}INFO${NC}] $1"; }
 
 check_cmd() {
   local name="$1"
@@ -90,6 +91,7 @@ check_file "Memory Index (MEMORY.md)" "$BOT_DIR/MEMORY.md"
 check_file "3-Tier SOP (orchestration-automation.md)" "$BOT_DIR/memory/orchestration-automation.md"
 check_file "Rule: Context7 (context7.md)" "$BOT_DIR/memory/rules/context7.md"
 check_file "Rule: API Naming (api-endpoint-naming.md)" "$BOT_DIR/memory/rules/api-endpoint-naming.md"
+check_file "Rule: Spec-to-Backlog (spec-to-backlog.md)" "$BOT_DIR/memory/rules/spec-to-backlog.md"
 check_file "PR Skill (SKILL.md)" "$BOT_DIR/skills/pr-auto-orchestration/SKILL.md"
 
 echo -e "\n${BOLD}3. Orca Runtime & Skills:${NC}"
@@ -112,6 +114,14 @@ if command -v orca >/dev/null 2>&1; then
       warn "Bundled Orca skill missing: $skill (run: orca skills install --skill $skill)"
     fi
   done
+fi
+
+echo -e "\n${BOLD}4. Optional Review Tools:${NC}"
+if command -v ocr >/dev/null 2>&1; then
+  OCR_VER="$(ocr --version 2>&1 | head -n 1 || echo "ready")"
+  pass "Open Code Review CLI (ocr): $OCR_VER"
+else
+  info "Open Code Review CLI (ocr) not installed (optional; npm install -g @alibaba-group/open-code-review)"
 fi
 
 echo -e "\n${BOLD}======================================================${NC}"

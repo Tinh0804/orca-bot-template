@@ -1,34 +1,51 @@
-# Runbook & Verification Matrix
+# Runbook & Verification
 
-> Standard commands and required verification checks for **[PROJECT_NAME]**.
+> Standard commands and verification rules for **[PROJECT_NAME]**.
+> Fill in the exact commands used by this repository.
 
-## Standard Commands
+---
+
+## 1. Project Commands (Customize per Project)
 ```bash
-# Install dependencies
-# [e.g., pnpm install]
+# Setup / Install dependencies
+# [Fill in command]
 
-# Typecheck
-# [e.g., pnpm typecheck]
+# Run locally / Dev mode
+# [Fill in command]
 
-# Lint
-# [e.g., pnpm lint]
+# Format / Lint / Static analysis
+# [Fill in command]
 
-# Unit / Integration Tests
-# [e.g., pnpm test]
+# Typecheck (if applicable)
+# [Fill in command]
 
-# Build
-# [e.g., pnpm build]
+# Test suite
+# [Fill in command]
+
+# Build / Package
+# [Fill in command]
 ```
 
-## Verification Matrix (Run What Matches Your Diff)
+---
+
+## 2. Verification Rules
+- **Run what matches your change:** Always verify code edits with the relevant checks (lint, typecheck, tests, build) before marking work complete.
+- **Re-run after the final edit:** Any change made after running checks invalidates previous results.
+- **Report real output only:** State the exact commands run and observed pass/fail counts; note clearly if a run was filtered or mocked.
+- **Never mask failures:** Fix the underlying cause instead of disabling rules or skipping failing tests.
+
+---
+
+## 3. Verification Matrix (Customize per Project)
 
 | Change Scope | Required Checks |
 | :--- | :--- |
-| **Backend / API** | `[e.g., typecheck + lint + unit/e2e tests for touched module + build]` |
-| **Frontend / UI** | `[e.g., typecheck + lint + component tests + build]` |
-| **Database / Schema** | `[e.g., schema validate + generate + migration dry-run]` |
-| **Docs / Config only** | `[e.g., syntax/lint check if applicable]` |
+| `[e.g., Source code]` | `[e.g., lint + typecheck + tests + build]` |
+| `[e.g., Config / Scripts]` | `[e.g., syntax check + dry-run]` |
+| **Docs / Memory only** | `[Optional formatting/link check]` |
 
-## Migration Safety Checklist
-- Never run destructive migrations against shared or production databases without explicit approval.
-- Verify rollback / backward compatibility for additive vs breaking schema changes.
+---
+
+## 4. Irreversible / Destructive Command Guardrails
+- Never run destructive data, environment, or production-targeting commands without explicit owner approval.
+- Preview state-changing scripts (`--dry-run`, diff, or local test environment) before applying them to shared targets.

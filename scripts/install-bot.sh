@@ -106,6 +106,7 @@ copy_file "$SRC_DIR/MEMORY.md" "$TARGET_DIR/MEMORY.md"
 copy_file "$SRC_DIR/memory/orchestration-automation.md" "$TARGET_DIR/memory/orchestration-automation.md"
 copy_file "$SRC_DIR/memory/rules/context7.md" "$TARGET_DIR/memory/rules/context7.md"
 copy_file "$SRC_DIR/memory/rules/api-endpoint-naming.md" "$TARGET_DIR/memory/rules/api-endpoint-naming.md"
+copy_file "$SRC_DIR/memory/rules/spec-to-backlog.md" "$TARGET_DIR/memory/rules/spec-to-backlog.md"
 copy_file "$SRC_DIR/skills/pr-auto-orchestration/SKILL.md" "$TARGET_DIR/skills/pr-auto-orchestration/SKILL.md"
 
 if [ "$DRY_RUN" = true ]; then
