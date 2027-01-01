@@ -1,150 +1,45 @@
-# M10-T04: Zero-Cost TTS Strategy Router & Audio Upload
+# TASK-12: Add Retry & Timeout Guard to External Webhook Dispatcher
 
-> **Ví dụ Mẫu Thực tế (Sample Tracer-Bullet Ticket Chuẩn Matt Pocock)**  
-> Tác vụ triển khai bộ định tuyến chuyển đổi văn bản thành giọng nói chi phí 0 đồng kèm tính năng tải tệp âm thanh.
+> Framework-agnostic example filled from `task-spec-template.md` for `orca orchestration worker-start --spec-file`.
 
----
+## 1. Metadata
+- **Task ID:** `TASK-12`
+- **Priority / Type:** `High` · `feature`
+- **Dependencies:** `Blocked by: None` · `Blocks: TASK-13 (Webhook Delivery Metrics)`
+- **Target Repo / Base Branch:** `my-service` · `main`
+- **Working Branch:** `feat/webhook-retry-timeout-task-12`
 
-## 1. Thông tin Chung (Metadata & Blocking Edges)
+## 2. Objective & Context
+- **Problem / Why:** Outbound webhook calls currently have no request timeout and fail permanently on transient `5xx`/network errors, causing dropped notifications.
+- **Desired Outcome:** Enforce a configurable per-attempt timeout (default `5s`) and bounded exponential backoff retry (max 3 attempts) for retryable failures only (`timeout`, network error, `429`, `5xx`), while failing fast on `4xx` client errors.
+- **Source References:** `docs/business/notifications.md` (Section 3.2), `.agent/memory/decisions.md`
 
-| Trường | Giá trị |
-| :--- | :--- |
-| **Ticket ID** | `M10-T04` (Backlog: `TASK-2`) |
-| **Loại tác vụ** | `Feature` |
-| **Mức độ ưu tiên** | `P1 - High` |
-| **Bị chặn bởi (Blocked by)** | `None` (Tracer-bullet độc lập) |
-| **Chặn các task (Blocks)** | `TASK-3` (Tích hợp Audio Player UI) |
-| **Mô-đun ảnh hưởng** | `src/audio/` |
-| **Branch mục tiêu** | `main` |
-| **Branch làm việc** | `feat/audio-tts-strategy-router-m10-t04` |
-| **Worker phân công** | `worker-1` |
+## 3. Scope & Guardrails
+- **Follow Repo Rules:** Read `AGENTS.md`, `.agent/memory/decisions.md`, and `.agent/instructions/runbook.md` first.
+- **Likely Files to Create / Modify:**
+  - `src/webhooks/dispatcher.*` — add timeout & bounded retry loop
+  - `src/webhooks/dispatcher.test.*` — add unit tests for success, retryable `5xx`/timeout, and non-retryable `400`
+- **Out of Bounds (Do NOT Modify):**
+  - `migrations/*` — no schema changes in this task
+  - `src/auth/*` — unrelated authentication code
+- **Constraints / Approval Gates:** Do not introduce new third-party HTTP libraries; keep existing public function signature backward-compatible.
 
----
+## 4. Acceptance Criteria (Testable)
+- [ ] Requests exceeding the configured timeout abort cleanly and are treated as retryable failures.
+- [ ] Transient failures (`5xx`, `429`, network/timeout) retry up to 3 attempts total with backoff, then return a structured error with attempt count.
+- [ ] Non-retryable `4xx` responses (except `429`) fail immediately on attempt 1 without retrying.
+- [ ] Unit tests cover all three paths deterministically without real external network calls.
 
-## 2. Bối cảnh & Mục tiêu (Context & Objectives)
-
-### 2.1. Vấn đề cần giải quyết
-Hiện tại hệ thống chỉ hỗ trợ gọi rời rạc các TTS Provider (Piper, Kokoro, Edge TTS). Khi một nhà cung cấp gặp sự cố hoặc vượt quá giới hạn thời gian phản hồi, hệ thống thất bại hoàn toàn. Ngoài ra, người dùng chưa có cơ chế tải trực tiếp tệp âm thanh ngoài lên hệ thống.
-
-### 2.2. Mục tiêu đạt được
-1. Xây dựng `TtsStrategyRouter` tự động điều phối yêu cầu tổng hợp giọng nói theo thứ tự ưu tiên:
-   - **Cấp 1 (Local):** `PiperTTS` (0 VND, xử lý cục bộ siêu nhẹ).
-   - **Cấp 2 (Local High-Quality):** `KokoroTTS` (0 VND, giọng tự nhiên).
-   - **Cấp 3 (Fallback):** `EdgeTTS` (0 VND, cloud fallback).
-2. Xây dựng API tải lên tệp âm thanh trực tiếp (`POST /audio/uploads`) lưu trữ an toàn trong thư mục lưu trữ cục bộ.
-
----
-
-## 3. Ràng buộc Kỹ thuật & Kiến trúc (Technical Constraints)
-
-- **Kiến trúc:** NestJS Modular Monolith, quản lý dependency injection qua `AudioModule`.
-- **Chuẩn đặt tên API Endpoint:**
-  - `POST /audio/tts/synthesize`: Yêu cầu tổng hợp giọng nói qua router.
-  - `POST /audio/uploads`: Tải lên file âm thanh định dạng `.mp3`, `.wav`, `.m4a` (giới hạn tối đa 25MB).
-  - Không đặt tên kiểu `/audio/synthesizeVoice` hay `/audio/uploadFile`.
-- **Độ trễ & Fallback:** Nếu provider cục bộ timeout sau 8 giây, tự động chuyển tiếp sang provider kế tiếp mà không trả lỗi `500` về client.
-- **Tài nguyên:** Giới hạn xử lý stream audio trong bộ nhớ RAM dưới 200MB.
-
----
-
-## 4. Phạm vi File Cần Thay đổi (File Scope Manifest)
-
-### Files tạo mới:
-- `src/audio/routers/tts-strategy.router.ts`: Lớp Router chiến lược chọn provider.
-- `src/audio/routers/tts-strategy.router.spec.ts`: Unit test kiểm thử fallback và retry.
-- `src/audio/dto/synthesize-speech.dto.ts`: DTO validate request đầu vào.
-- `src/audio/controllers/audio-upload.controller.ts`: Controller xử lý upload file.
-
-### Files chỉnh sửa:
-- `src/audio/audio.module.ts`: Đăng ký `TtsStrategyRouter` và export cho các module khác.
-- `src/audio/audio.controller.ts`: Bổ sung endpoint `/audio/tts/synthesize`.
-
-### Files TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỘNG VÀO:
-- `src/database/*`: Không thay đổi cấu trúc bảng database trong task này.
-
----
-
-## 5. Quy trình Triển khai Chi tiết (Step-by-step Implementation)
-
-### Bước 1: Khai báo Types & DTO
-Tạo `src/audio/dto/synthesize-speech.dto.ts`:
-```typescript
-import { IsString, IsNotEmpty, IsOptional, IsEnum } from 'class-validator';
-
-export enum TtsPriority {
-  PIPER = 'piper',
-  KOKORO = 'kokoro',
-  EDGE = 'edge',
-}
-
-export class SynthesizeSpeechDto {
-  @IsString()
-  @IsNotEmpty()
-  text!: string;
-
-  @IsOptional()
-  @IsEnum(TtsPriority)
-  preferredProvider?: TtsPriority;
-}
-```
-
-### Bước 2: Viết Unit Test (TDD)
-Tạo `src/audio/routers/tts-strategy.router.spec.ts` kiểm thử:
-- Test 1: Gọi thành công qua `PiperTTS` khi service khả dụng.
-- Test 2: Tự động fallback sang `EdgeTTS` khi `PiperTTS` ném lỗi timeout.
-- Test 3: Trả về exception phù hợp khi toàn bộ 3 provider đều gián đoạn.
-
-### Bước 3: Triển khai Logic Router
-Xây dựng `TtsStrategyRouter`:
-- Duyệt danh sách provider theo mức độ ưu tiên.
-- Ghi nhận metrics thời gian chuyển đổi và kích thước file audio sinh ra.
-
-### Bước 4: Tích hợp API Endpoint & Upload
-- Thêm endpoint vào controller, sử dụng `FileInterceptor` của NestJS với whitelist MIME type `audio/*`.
-
----
-
-## 6. Tiêu chí Nghiệm thu & Lệnh Kiểm tra (Definition of Done)
-
-Trước khi mở PR, Worker phải chạy và đảm bảo 100% pass:
-
+## 5. Verification Commands (From Repo `.agent/instructions/runbook.md`)
 ```bash
-# 1. Kiểm tra Typecheck
-npm run typecheck
-
-# 2. Kiểm tra Lint
-npm run lint
-
-# 3. Chạy unit test của module audio
-npx jest src/audio/routers/tts-strategy.router.spec.ts
-
-# 4. Kiểm tra Build
-npm run build
+# Run project lint, typecheck, targeted webhook tests, and build
+<lint-command>
+<typecheck-command>
+<test-command>
+<build-command>
 ```
 
----
-
-## 7. Quy tắc Vòng đời PR của Worker
-
-1. **Commit & Push:**
-   ```bash
-   git checkout -b feat/audio-tts-strategy-router-m10-t04
-   git add .
-   git commit -m "feat(audio): implement zero-cost tts strategy router and audio upload (M10-T04)"
-   git push origin feat/audio-tts-strategy-router-m10-t04
-   ```
-2. **Mở Pull Request:**
-   ```bash
-   gh pr create --title "feat(audio): implement zero-cost tts strategy router (M10-T04)" \
-     --body "Implement Zero-Cost TTS Strategy Router (Piper, Kokoro, Edge TTS) and audio upload endpoint. Fixes M10-T04 / TASK-2."
-   ```
-3. **Tự theo dõi CI & Bot Review:**
-   - Worker tự theo dõi kết quả kiểm thử trên GitHub Actions (`gh pr checks`).
-   - Đảm bảo nhận verdict `[LGTM]` từ Bot Review và 0 unresolved threads.
-4. **Báo cáo Hoàn tất:** Chỉ thông báo hoàn thành sau khi PR đủ điều kiện merge.
-
----
-
-## 8. Đánh giá Rủi ro
-- **Loại thay đổi:** Two-way door (Không thay đổi schema database, an toàn 100% khi revert).
-- **Phương án Rollback:** Chạy `git revert <commit_hash>` nếu có lỗi phát sinh trong môi trường runtime.
+## 6. Risk & Delivery Instructions
+- **Risk Level:** `Two-Way Door` (isolated to webhook dispatcher; no data/schema change).
+- **Rollback Plan:** `git revert <commit>` restores single-attempt dispatch.
+- **Delivery:** Commit with clear message, run full verification, self-review diff (coverage + caller impact), and report results back to Coordinator (`worker_done`); await review before opening/merging PR.

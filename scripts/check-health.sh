@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
-# Health check for Orca Bot setup and required CLI tools.
+# Health check & drift detector for Orca Bot setup and required/optional CLI tools.
 
 set -uo pipefail
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TEMPLATE_BOT_DIR="$REPO_ROOT/templates/orca/bot"
 BOT_DIR_NAME="bot"
+BOT_NAME=""
 
 usage() {
   cat <<'EOF'
-Usage: check-health.sh [--bot-dir <name>]
+Usage: check-health.sh [--bot-dir <name>] [--bot-name <name>]
 
 Options:
   --bot-dir <name>   Bot folder under ~/.orca/bots/ (default: bot)
+  --bot-name <name>  Bot display name for 'orca bot tools' check (default: Bot)
   -h, --help         Show this help message
 EOF
 }
@@ -20,6 +24,11 @@ while [ $# -gt 0 ]; do
     --bot-dir)
       [ $# -ge 2 ] || { echo "Error: --bot-dir requires a value" >&2; exit 1; }
       BOT_DIR_NAME="$2"
+      shift 2
+      ;;
+    --bot-name)
+      [ $# -ge 2 ] || { echo "Error: --bot-name requires a value" >&2; exit 1; }
+      BOT_NAME="$2"
       shift 2
       ;;
     -h|--help)
@@ -33,6 +42,8 @@ while [ $# -gt 0 ]; do
       ;;
   esac
 done
+
+BOT_NAME="${BOT_NAME:-Bot}"
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'
@@ -84,17 +95,65 @@ echo -e "${BOLD}${BLUE}======================================================${N
 echo -e "${BOLD}1. Required CLI Tools:${NC}"
 check_cmd "Orca CLI" "orca"
 check_cmd "GitHub CLI" "gh"
+if command -v gh >/dev/null 2>&1; then
+  if gh auth status >/dev/null 2>&1; then
+    info "GitHub CLI authenticated ('gh auth status' ok)"
+  else
+    warn "GitHub CLI is not authenticated (run: gh auth login)"
+  fi
+fi
 
 echo -e "\n${BOLD}2. Orca Bot Files ($BOT_DIR):${NC}"
 check_file "Persona (SOUL.md)" "$BOT_DIR/SOUL.md"
 check_file "Memory Index (MEMORY.md)" "$BOT_DIR/MEMORY.md"
+check_file "Personal Overrides (local-overrides.md)" "$BOT_DIR/memory/local-overrides.md"
 check_file "3-Tier SOP (orchestration-automation.md)" "$BOT_DIR/memory/orchestration-automation.md"
 check_file "Rule: Context7 (context7.md)" "$BOT_DIR/memory/rules/context7.md"
 check_file "Rule: API Naming (api-endpoint-naming.md)" "$BOT_DIR/memory/rules/api-endpoint-naming.md"
 check_file "Rule: Spec-to-Backlog (spec-to-backlog.md)" "$BOT_DIR/memory/rules/spec-to-backlog.md"
+check_file "Rule: Debugging & Recovery (debugging-and-recovery.md)" "$BOT_DIR/memory/rules/debugging-and-recovery.md"
+check_file "Template: Worker Spec (worker-spec.md)" "$BOT_DIR/memory/templates/worker-spec.md"
 check_file "PR Skill (SKILL.md)" "$BOT_DIR/skills/pr-auto-orchestration/SKILL.md"
 
-echo -e "\n${BOLD}3. Orca Runtime & Skills:${NC}"
+echo -e "\n${BOLD}3. Template Sync (Drift Check):${NC}"
+SYNCED_FILES=(
+  "SOUL.md"
+  "memory/orchestration-automation.md"
+  "memory/rules/context7.md"
+  "memory/rules/api-endpoint-naming.md"
+  "memory/rules/spec-to-backlog.md"
+  "memory/rules/debugging-and-recovery.md"
+  "memory/templates/worker-spec.md"
+  "skills/pr-auto-orchestration/SKILL.md"
+)
+DRIFT_LIST=()
+for rel in "${SYNCED_FILES[@]}"; do
+  if [ -f "$TEMPLATE_BOT_DIR/$rel" ] && [ -f "$BOT_DIR/$rel" ]; then
+    if ! cmp -s "$TEMPLATE_BOT_DIR/$rel" "$BOT_DIR/$rel"; then
+      DRIFT_LIST+=("$rel")
+    fi
+  elif [ -f "$TEMPLATE_BOT_DIR/$rel" ]; then
+    DRIFT_LIST+=("$rel (missing)")
+  fi
+done
+# Compare managed block inside MEMORY.md
+if [ -f "$TEMPLATE_BOT_DIR/MEMORY.md" ] && [ -f "$BOT_DIR/MEMORY.md" ]; then
+  TPL_BLOCK="$(awk '/<!-- orca-bot-template:start -->/{f=1} f{print} /<!-- orca-bot-template:end -->/{f=0}' "$TEMPLATE_BOT_DIR/MEMORY.md")"
+  BOT_BLOCK="$(awk '/<!-- orca-bot-template:start -->/{f=1} f{print} /<!-- orca-bot-template:end -->/{f=0}' "$BOT_DIR/MEMORY.md")"
+  if [ "$TPL_BLOCK" != "$BOT_BLOCK" ]; then
+    DRIFT_LIST+=("MEMORY.md (managed block)")
+  fi
+fi
+
+((TOTAL_CHECKS++))
+if [ "${#DRIFT_LIST[@]}" -eq 0 ]; then
+  pass "Bot files match repository template (0 drift; local-overrides & personal MEMORY facts excluded)"
+  ((PASSED_CHECKS++))
+else
+  warn "Drift detected in: ${DRIFT_LIST[*]} (run: bash scripts/install-bot.sh --bot-dir $BOT_DIR_NAME --backup)"
+fi
+
+echo -e "\n${BOLD}4. Orca Runtime, Skills & Tools:${NC}"
 ((TOTAL_CHECKS++))
 if command -v orca >/dev/null 2>&1 && orca bot list >/dev/null 2>&1; then
   pass "Orca runtime reachable ('orca bot list' succeeded)"
@@ -114,9 +173,21 @@ if command -v orca >/dev/null 2>&1; then
       warn "Bundled Orca skill missing: $skill (run: orca skills install --skill $skill)"
     fi
   done
+
+  TOOLS_OUT="$(orca bot tools --bot "$BOT_NAME" 2>/dev/null | head -n 1 || true)"
+  if [ -n "$TOOLS_OUT" ]; then
+    info "Bot tools ($BOT_NAME): $TOOLS_OUT"
+  fi
 fi
 
-echo -e "\n${BOLD}4. Optional Review Tools:${NC}"
+echo -e "\n${BOLD}5. Optional Workflow Tools:${NC}"
+if command -v backlog >/dev/null 2>&1; then
+  BL_VER="$(backlog --version 2>&1 | head -n 1 || echo "ready")"
+  pass "Backlog.md CLI (backlog): $BL_VER"
+else
+  info "Backlog.md CLI (backlog) not installed (optional; npm install -g backlog.md)"
+fi
+
 if command -v ocr >/dev/null 2>&1; then
   OCR_VER="$(ocr --version 2>&1 | head -n 1 || echo "ready")"
   pass "Open Code Review CLI (ocr): $OCR_VER"
